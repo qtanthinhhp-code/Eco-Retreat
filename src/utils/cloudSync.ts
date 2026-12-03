@@ -487,9 +487,32 @@ export function mergeProjects(
       }
     });
 
+    const rCost = rProj.meta?.costConfig;
+    const lCost = lProj.meta?.costConfig;
+    const mergedCostConfig =
+      rCost && lCost
+        ? (lCost.updatedAtIso || '') >= (rCost.updatedAtIso || '')
+          ? lCost
+          : rCost
+        : lCost || rCost;
+
+    const mergedMeta =
+      lProj.meta || rProj.meta
+        ? {
+            ...(rProj.meta || ({} as NonNullable<Project['meta']>)),
+            ...(lProj.meta || ({} as NonNullable<Project['meta']>)),
+            ...(mergedCostConfig ? { costConfig: mergedCostConfig } : {}),
+            commandStaffDefaults:
+              lProj.meta?.commandStaffDefaults ?? rProj.meta?.commandStaffDefaults,
+            materialPresets:
+              lProj.meta?.materialPresets ?? rProj.meta?.materialPresets,
+          }
+        : undefined;
+
     return {
       ...rProj,
       ...lProj,
+      ...(mergedMeta ? { meta: mergedMeta } : {}),
       entries: Array.from(entryMap.values()),
       dailyLogs: mergedDailyLogs,
     };

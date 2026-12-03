@@ -14,19 +14,25 @@ import type {
   LaborCrewPreset,
   MaterialPreset,
   Project,
+  ProjectCostConfig,
 } from '../types';
 import {
+  computeBoqVariationStats,
   congRows,
   DAO_MAY,
   DAY_LABELS,
   DAY_NAMES,
   dayIndex,
+  diffDaysYmd,
   dmy,
   findLine,
   fmtNum,
   getCat,
+  getProjectSchedule,
   getWeekBundle,
   reCong,
+  todayStr,
+  WEEK0,
   weekRange,
   weekStartMs,
   ymd,
@@ -1316,5 +1322,361 @@ export function aggregateWeeklyFromDaily(project: Project, week: string): Weekly
     acceptances,
     photos,
     issueNotes,
+  };
+}
+
+// ===== TỔNG HỢP LŨY KẾ ĐẾN NGÀY HIỆN TẠI (TỔNG QUAN) =====
+export const DEFAULT_MATERIAL_UNIT_PRICES: Record<string, number> = {
+  'VT-01': 185000,
+  'VT-02': 360000,
+  'VT-03': 380000,
+  'VT-04': 1350000,
+  'VT-05': 1650000,
+  'VT-06': 16500,
+  'VT-07': 2800000,
+  'VT-08': 220000,
+  'VT-09': 28000,
+  'VT-10': 1550000,
+};
+
+export const DEFAULT_PROJECT_COST_CONFIG: ProjectCostConfig = {
+  laborRatePerDay: 450000,
+  doPricePerLiter: 21500,
+  gasPricePerLiter: 23000,
+  elecPricePerKwh: 3000,
+  materialUnitPrices: { ...DEFAULT_MATERIAL_UNIT_PRICES },
+};
+
+export function resolveMaterialPriceKey(code?: string, materialName?: string): string {
+  const cleanCode = (code || '').trim().toUpperCase();
+  if (cleanCode) return cleanCode;
+  return (materialName || '').trim().toLowerCase();
+}
+
+export function getProjectCostConfig(project: Project): ProjectCostConfig {
+  const saved = project.meta?.costConfig;
+  const presets = getProjectMaterialPresets(project);
+  const basePrices: Record<string, number> = { ...DEFAULT_MATERIAL_UNIT_PRICES };
+
+  presets.forEach((p) => {
+    const k = resolveMaterialPriceKey(p.code, p.materialName);
+    if (k && basePrices[k] === undefined) {
+      basePrices[k] = 0;
+    }
+  });
+
+  if (saved?.materialUnitPrices) {
+    Object.entries(saved.materialUnitPrices).forEach(([k, val]) => {
+      const num = Number(val);
+      if (Number.isFinite(num) && num >= 0) {
+        basePrices[k] = num;
+      }
+    });
+  }
+
+  return {
+    laborRatePerDay:
+      saved && Number.isFinite(Number(saved.laborRatePerDay))
+        ? Math.max(0, Number(saved.laborRatePerDay))
+        : DEFAULT_PROJECT_COST_CONFIG.laborRatePerDay,
+    doPricePerLiter:
+      saved && Number.isFinite(Number(saved.doPricePerLiter))
+        ? Math.max(0, Number(saved.doPricePerLiter))
+        : DEFAULT_PROJECT_COST_CONFIG.doPricePerLiter,
+    gasPricePerLiter:
+      saved && Number.isFinite(Number(saved.gasPricePerLiter))
+        ? Math.max(0, Number(saved.gasPricePerLiter))
+        : DEFAULT_PROJECT_COST_CONFIG.gasPricePerLiter,
+    elecPricePerKwh:
+      saved && Number.isFinite(Number(saved.elecPricePerKwh))
+        ? Math.max(0, Number(saved.elecPricePerKwh))
+        : DEFAULT_PROJECT_COST_CONFIG.elecPricePerKwh,
+    materialUnitPrices: basePrices,
+    updatedAtIso: saved?.updatedAtIso,
+  };
+}
+
+function weekBucketFromDate(dateStr: string): string {
+  const ms = Date.parse(`${dateStr}T00:00:00Z`);
+  if (!Number.isFinite(ms)) return '2026-48';
+  const offsetWeeks = Math.floor((ms - WEEK0) / (7 * 86400000));
+  return `2026-${48 + offsetWeeks}`;
+}
+
+export interface ToDateMaterialCostItem {
+  key: string;
+  code: string;
+  materialName: string;
+  unit: string;
+  daysCount: number;
+  totalInQty: number;
+  totalUsedQty: number;
+  unitPrice: number;
+  totalInCostVnd: number;
+}
+
+export interface ProjectToDateSummary {
+  cutoffDate: string;
+  elapsedCalendarDays: number;
+  elapsedWeeksCount: number;
+  reportedDaysCount: number;
+  dailyLogDaysCount: number;
+  reportedWeeksCount: number;
+  laborDaysCount: number;
+  laborWeeksCount: number;
+  laborActualManDays: number;
+  laborPlannedManDays: number;
+  laborCostVnd: number;
+  machineDaysCount: number;
+  machineWeeksCount: number;
+  totalMachineCountSum: number;
+  totalMachineShifts: number;
+  totalMachineHours: number;
+  doUsedTotal: number;
+  gasUsedTotal: number;
+  elecUsedTotal: number;
+  doCostVnd: number;
+  gasCostVnd: number;
+  elecCostVnd: number;
+  fuelCostVnd: number;
+  materialDaysCount: number;
+  materialWeeksCount: number;
+  materialItems: ToDateMaterialCostItem[];
+  materialCostVnd: number;
+  totalExecutionCostVnd: number;
+  boqEstimatedPaymentVnd: number;
+  boqContractTotalVnd: number;
+  boqAdjustedTotalVnd: number;
+  boqVariationTotalVnd: number;
+  boqDoneItemCount: number;
+  boqPricedItemCount: number;
+  boqDoneAndPricedCount: number;
+  boqTotalItemCount: number;
+  costConfig: ProjectCostConfig;
+}
+
+export function computeProjectToDateSummary(
+  project: Project,
+  referenceDate?: string
+): ProjectToDateSummary {
+  const cutoffDate = referenceDate || todayStr();
+  const cat = getCat(project);
+  const schedule = getProjectSchedule(project);
+  const costConfig = getProjectCostConfig(project);
+
+  const elapsedCalendarDays =
+    schedule.startDate && cutoffDate >= schedule.startDate
+      ? Math.max(1, diffDaysYmd(schedule.startDate, cutoffDate) + 1)
+      : 0;
+  const elapsedWeeksCount =
+    elapsedCalendarDays > 0 ? Math.max(1, Math.ceil(elapsedCalendarDays / 7)) : 0;
+
+  const reportedDaySet = new Set<string>();
+  const reportedWeekSet = new Set<string>();
+  const laborDaySet = new Set<string>();
+  const laborWeekSet = new Set<string>();
+  const machineDaySet = new Set<string>();
+  const machineWeekSet = new Set<string>();
+  const materialDaySet = new Set<string>();
+  const materialWeekSet = new Set<string>();
+
+  let dailyLogDaysCount = 0;
+  let laborActualManDays = 0;
+  let laborPlannedManDays = 0;
+  let totalMachineCountSum = 0;
+  let totalMachineShifts = 0;
+  let totalMachineHours = 0;
+  let doUsedTotal = 0;
+  let gasUsedTotal = 0;
+  let elecUsedTotal = 0;
+
+  const matAggMap = new Map<
+    string,
+    {
+      priceKey: string;
+      code: string;
+      materialName: string;
+      unit: string;
+      daySet: Set<string>;
+      totalInQty: number;
+      totalUsedQty: number;
+    }
+  >();
+
+  Object.entries(project.dailyLogs || {}).forEach(([dateStr, sheet]) => {
+    if (!dateStr || dateStr > cutoffDate || !sheet) return;
+    const wk = weekBucketFromDate(dateStr);
+    dailyLogDaysCount++;
+    reportedDaySet.add(dateStr);
+    reportedWeekSet.add(wk);
+
+    const dayPlanned = (sheet.crews || []).reduce((s, c) => s + (Number(c.planned) || 0), 0);
+    const dayActual = (sheet.crews || []).reduce((s, c) => s + (Number(c.actual) || 0), 0);
+    laborPlannedManDays += dayPlanned;
+    laborActualManDays += dayActual;
+    if (dayActual > 0 || dayPlanned > 0) {
+      laborDaySet.add(dateStr);
+      laborWeekSet.add(wk);
+    }
+
+    let dayHasMachine = false;
+    (sheet.equipment || []).forEach((eq) => {
+      const cnt = Number(eq.count) || 0;
+      const dur = Number(eq.shiftsOrHours) || 0;
+      const used = Number(eq.fuelUsed) || 0;
+      if (cnt > 0 || dur > 0 || used > 0) {
+        dayHasMachine = true;
+      }
+      totalMachineCountSum += cnt;
+      if (eq.unitTime === 'ca') {
+        totalMachineShifts += cnt * dur;
+      } else {
+        totalMachineHours += cnt * dur;
+      }
+      if (eq.fuelType === 'Dầu DO') {
+        doUsedTotal += used;
+      } else if (eq.fuelType === 'Xăng') {
+        gasUsedTotal += used;
+      } else if (eq.fuelType === 'Điện') {
+        elecUsedTotal += used;
+      }
+    });
+    if (dayHasMachine) {
+      machineDaySet.add(dateStr);
+      machineWeekSet.add(wk);
+    }
+
+    let dayHasMaterial = false;
+    (sheet.materials || []).forEach((mat) => {
+      const name = (mat.materialName || '').trim();
+      if (!name) return;
+      const inQ = Number(mat.inQty) || 0;
+      const usedQ = Number(mat.usedQty) || 0;
+      if (inQ <= 0 && usedQ <= 0) return;
+      dayHasMaterial = true;
+      const code = (mat.code || 'VT').trim();
+      const unit = (mat.unit || 'm3').trim();
+      const priceKey = resolveMaterialPriceKey(code, name);
+      const aggKey = `${priceKey}|${unit.toLowerCase()}`;
+      const existing = matAggMap.get(aggKey);
+      if (existing) {
+        existing.daySet.add(dateStr);
+        existing.totalInQty += inQ;
+        existing.totalUsedQty += usedQ;
+      } else {
+        matAggMap.set(aggKey, {
+          priceKey,
+          code,
+          materialName: name,
+          unit,
+          daySet: new Set([dateStr]),
+          totalInQty: inQ,
+          totalUsedQty: usedQ,
+        });
+      }
+    });
+    if (dayHasMaterial) {
+      materialDaySet.add(dateStr);
+      materialWeekSet.add(wk);
+    }
+  });
+
+  // Scan entries up to cutoffDate for reported days + BOQ cumulative quantity
+  const boqEntryCumMap: Record<string, number> = {};
+  (project.entries || []).forEach((entry) => {
+    if (!entry.date || entry.date > cutoffDate) return;
+    reportedDaySet.add(entry.date);
+    reportedWeekSet.add(weekBucketFromDate(entry.date));
+    Object.entries(entry.q || {}).forEach(([k, val]) => {
+      boqEntryCumMap[k] = (boqEntryCumMap[k] || 0) + (Number(val) || 0);
+    });
+  });
+
+  const materialItems: ToDateMaterialCostItem[] = Array.from(matAggMap.entries()).map(
+    ([key, item]) => {
+      const fallbackNameKey = item.materialName.trim().toLowerCase();
+      const unitPrice =
+        costConfig.materialUnitPrices[item.priceKey] ??
+        costConfig.materialUnitPrices[fallbackNameKey] ??
+        0;
+      return {
+        key,
+        code: item.code,
+        materialName: item.materialName,
+        unit: item.unit,
+        daysCount: item.daySet.size,
+        totalInQty: item.totalInQty,
+        totalUsedQty: item.totalUsedQty,
+        unitPrice,
+        totalInCostVnd: item.totalInQty * unitPrice,
+      };
+    }
+  );
+
+  const laborCostVnd = laborActualManDays * costConfig.laborRatePerDay;
+  const doCostVnd = doUsedTotal * costConfig.doPricePerLiter;
+  const gasCostVnd = gasUsedTotal * costConfig.gasPricePerLiter;
+  const elecCostVnd = elecUsedTotal * costConfig.elecPricePerKwh;
+  const fuelCostVnd = doCostVnd + gasCostVnd + elecCostVnd;
+  const materialCostVnd = materialItems.reduce((s, m) => s + m.totalInCostVnd, 0);
+  const totalExecutionCostVnd = laborCostVnd + fuelCostVnd + materialCostVnd;
+
+  let boqEstimatedPaymentVnd = 0;
+  let boqDoneItemCount = 0;
+  let boqPricedItemCount = 0;
+  let boqDoneAndPricedCount = 0;
+
+  cat.boq.forEach((item) => {
+    const qtyDone =
+      (Number(item.prev) || 0) +
+      (Number(item.cur) || 0) +
+      (boqEntryCumMap[String(item.r)] || 0);
+    const up = Number(item.unitPrice) || 0;
+    if (qtyDone > 0) boqDoneItemCount++;
+    if (up > 0) boqPricedItemCount++;
+    if (qtyDone > 0 && up > 0) boqDoneAndPricedCount++;
+    boqEstimatedPaymentVnd += qtyDone * up;
+  });
+
+  const varStats = computeBoqVariationStats(cat.boq);
+
+  return {
+    cutoffDate,
+    elapsedCalendarDays,
+    elapsedWeeksCount,
+    reportedDaysCount: reportedDaySet.size,
+    dailyLogDaysCount,
+    reportedWeeksCount: reportedWeekSet.size,
+    laborDaysCount: laborDaySet.size,
+    laborWeeksCount: laborWeekSet.size,
+    laborActualManDays,
+    laborPlannedManDays,
+    laborCostVnd,
+    machineDaysCount: machineDaySet.size,
+    machineWeeksCount: machineWeekSet.size,
+    totalMachineCountSum,
+    totalMachineShifts,
+    totalMachineHours,
+    doUsedTotal,
+    gasUsedTotal,
+    elecUsedTotal,
+    doCostVnd,
+    gasCostVnd,
+    elecCostVnd,
+    fuelCostVnd,
+    materialDaysCount: materialDaySet.size,
+    materialWeeksCount: materialWeekSet.size,
+    materialItems,
+    materialCostVnd,
+    totalExecutionCostVnd,
+    boqEstimatedPaymentVnd,
+    boqContractTotalVnd: varStats.contractTotal,
+    boqAdjustedTotalVnd: varStats.adjustedTotal,
+    boqVariationTotalVnd: varStats.variationTotal,
+    boqDoneItemCount,
+    boqPricedItemCount,
+    boqDoneAndPricedCount,
+    boqTotalItemCount: cat.boq.length,
+    costConfig,
   };
 }

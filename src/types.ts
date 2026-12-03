@@ -14,6 +14,15 @@ export interface MaterialPreset {
   defaultSupplierNote: string;
 }
 
+export interface ProjectCostConfig {
+  laborRatePerDay: number;
+  doPricePerLiter: number;
+  gasPricePerLiter: number;
+  elecPricePerKwh: number;
+  materialUnitPrices: Record<string, number>;
+  updatedAtIso?: string;
+}
+
 export interface ProjectMeta {
   congtrinh: string;
   hangmuc: string;
@@ -25,6 +34,7 @@ export interface ProjectMeta {
   ngayky: string;
   commandStaffDefaults?: CommandStaffMember[];
   materialPresets?: MaterialPreset[];
+  costConfig?: ProjectCostConfig;
 }
 
 export interface BoqItem {

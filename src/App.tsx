@@ -877,6 +877,7 @@ export default function App() {
     name: string;
     scope: string;
     meta: ProjectMeta;
+    toastMessage?: string;
   }) => {
     updateActiveProject((prev) => ({
       ...prev,
@@ -884,7 +885,7 @@ export default function App() {
       scope: patch.scope,
       meta: patch.meta,
     }));
-    showToast('Đã cập nhật thông tin dự án & hợp đồng.');
+    showToast(patch.toastMessage || 'Đã cập nhật thông tin dự án & hợp đồng.');
   };
 
   const handleUpdateSchedule = (nextSchedule: ProjectSchedule) => {
