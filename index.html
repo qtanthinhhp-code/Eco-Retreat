@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Hà Xanh" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Hà Xanh House — Nhật Ký & Báo Cáo Công Trường</title>
+    <meta name="description" content="Ứng dụng nhập liệu hiện trường và lập báo cáo tuần công trường của Công ty TNHH Hà Xanh House." />
+    <meta property="og:title" content="Hà Xanh House — Nhật Ký & Báo Cáo Công Trường" />
+    <meta property="og:description" content="Ứng dụng nhập liệu hiện trường và lập báo cáo tuần công trường của Công ty TNHH Hà Xanh House." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#f4f6f5] text-[#17211b] antialiased">
+    <div id="root">
+      <div id="hxh-boot-splash" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f4f6f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#17211b;">
+        <div style="max-width:360px;width:100%;background:#ffffff;border:1px solid #cae0cf;border-radius:16px;padding:24px 20px;text-align:center;box-shadow:0 10px 24px -10px rgba(34,83,37,0.18);">
+          <img src="/apple-touch-icon.png" alt="Hà Xanh House" style="width:56px;height:56px;border-radius:12px;margin:0 auto 12px;display:block;object-fit:contain;" />
+          <div style="font-size:15px;font-weight:800;color:#255d28;">HÀ XANH HOUSE</div>
+          <div id="hxh-boot-status" style="margin-top:6px;font-size:13px;color:#4d6154;line-height:1.5;">Đang tải dữ liệu công trường...</div>
+          <div id="hxh-boot-actions" style="display:none;margin-top:14px;">
+            <button type="button" onclick="window.__hxhHardRefresh && window.__hxhHardRefresh()" style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid #235924;background:#2f7d36;color:#ffffff;font-weight:700;font-size:13px;cursor:pointer;">Làm mới &amp; Xóa bộ nhớ đệm cũ</button>
+            <div style="margin-top:8px;font-size:11px;color:#687a6e;line-height:1.45;">Nếu mở từ Zalo/Messenger trên iPhone, hãy chọn <strong>Mở bằng Safari</strong>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var RECOVERY_KEY = 'hxh_ios_sw_recovered_v1';
+        function clearCachesAndReload() {
+          try {
+            var tasks = [];
+            if (window.navigator && navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+              tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.unregister(); }));
+              }));
+            }
+            if (window.caches && caches.keys) {
+              tasks.push(caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              }));
+            }
+            var reloadNow = function () {
+              var base = window.location.pathname || '/';
+              window.location.replace(base + '?v=' + Date.now());
+            };
+            Promise.all(tasks).then(reloadNow, reloadNow);
+          } catch (e) {
+            window.location.reload();
+          }
+        }
+        window.__hxhHardRefresh = clearCachesAndReload;
+
+        function showBootRecovery(reason) {
+          if (window.__hxhMounted) return;
+          var statusEl = document.getElementById('hxh-boot-status');
+          var actionsEl = document.getElementById('hxh-boot-actions');
+          if (statusEl) statusEl.textContent = reason;
+          if (actionsEl) actionsEl.style.display = 'block';
+        }
+
+        function handlePreMountFailure(reason) {
+          if (window.__hxhMounted) return;
+          try {
+            if (window.sessionStorage && !sessionStorage.getItem(RECOVERY_KEY)) {
+              sessionStorage.setItem(RECOVERY_KEY, '1');
+              clearCachesAndReload();
+              return;
+            }
+          } catch (e) {}
+          showBootRecovery(reason);
+        }
+
+        window.addEventListener('error', function (evt) {
+          if (window.__hxhMounted) return;
+          var target = evt && evt.target;
+          if (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+            handlePreMountFailure('Phiên bản bộ nhớ đệm trên máy đã cũ hoặc mạng bị gián đoạn khi tải ứng dụng.');
+            return;
+          }
+          handlePreMountFailure('Trình duyệt trên thiết bị gặp sự cố khi khởi chạy ứng dụng.');
+        }, true);
+
+        window.addEventListener('unhandledrejection', function () {
+          if (window.__hxhMounted) return;
+          handlePreMountFailure('Không thể nạp mô-đun ứng dụng. Hãy bấm nút làm mới bên dưới.');
+        });
+
+        window.setTimeout(function () {
+          if (!window.__hxhMounted) {
+            showBootRecovery('Ứng dụng tải chậm do mạng yếu hoặc bộ nhớ đệm cũ trên trình duyệt.');
+          }
+        }, 7000);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

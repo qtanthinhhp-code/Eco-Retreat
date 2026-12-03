@@ -1,0 +1,6 @@
+{
+  "name": "Hà Xanh House — Báo Cáo Tuần Công Trường",
+  "description": "Hệ thống lập và quản lý báo cáo tuần công trường, thời tiết nhân lực, vật tư máy móc, quy đổi khối lượng BOQ, nghiệm thu, hình ảnh và an toàn lao động.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

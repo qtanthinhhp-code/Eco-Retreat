@@ -1,0 +1,432 @@
+{
+  "entities": {
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated private user identity and verified email metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "SharedWorkspace": {
+      "title": "SharedWorkspace",
+      "description": "Company-wide shared construction reporting workspace synchronized across all field engineers and office devices.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "allowTeamJoin": {
+          "type": "boolean"
+        },
+        "activeProjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeWeek": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-W?[0-9]{1,2}$"
+        },
+        "projectIds": {
+          "type": "array",
+          "description": "Bounded list of up to 30 project document IDs in the shared workspace."
+        },
+        "recentSnapshots": {
+          "type": "array",
+          "description": "Bounded list of up to 25 recent restore-point metadata entries for time-travel rollback."
+        },
+        "lastSyncedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "lastSyncedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "syncCounter": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "ownerUid",
+        "allowTeamJoin",
+        "activeProjectId",
+        "activeWeek",
+        "projectIds",
+        "lastSyncedBy",
+        "lastSyncedByUid",
+        "syncCounter",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Active team member record inside a shared workspace (no PII fields).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "engineer"],
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "revoked"],
+          "maxLength": 20
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastSyncAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "status", "joinedAt", "lastSyncAt"]
+    },
+    "WorkspaceProject": {
+      "title": "WorkspaceProject",
+      "description": "Construction project state including BOQ, schedule, daily logs, quantity entries, and weekly summaries.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "scope": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "meta": {
+          "type": "object"
+        },
+        "schedule": {
+          "type": "object"
+        },
+        "labor": {
+          "type": "array"
+        },
+        "materials": {
+          "type": "array"
+        },
+        "boq": {
+          "type": "array"
+        },
+        "cong": {
+          "type": "array"
+        },
+        "hoga": {
+          "type": "array"
+        },
+        "qa": {
+          "type": "array"
+        },
+        "photos": {
+          "type": "array"
+        },
+        "photoRefs": {
+          "type": "array"
+        },
+        "entries": {
+          "type": "array"
+        },
+        "dailyLogs": {
+          "type": "object"
+        },
+        "safety": {
+          "type": "object"
+        },
+        "weekData": {
+          "type": "object"
+        },
+        "crewPresets": {
+          "type": "array",
+          "description": "Custom labor crew input presets configured for daily reports."
+        },
+        "equipmentPresets": {
+          "type": "array",
+          "description": "Custom machinery and equipment input presets configured for daily reports."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "id",
+        "workspaceId",
+        "code",
+        "name",
+        "scope",
+        "meta",
+        "schedule",
+        "labor",
+        "materials",
+        "boq",
+        "cong",
+        "hoga",
+        "qa",
+        "photos",
+        "photoRefs",
+        "entries",
+        "dailyLogs",
+        "safety",
+        "weekData",
+        "createdAt",
+        "updatedAt",
+        "updatedByUid",
+        "updatedByName"
+      ]
+    },
+    "WorkspaceMedia": {
+      "title": "WorkspaceMedia",
+      "description": "Compressed site inspection image payload referenced by ID from project logs and weekly photo galleries.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 850000
+        },
+        "uploadedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uploadedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "workspaceId",
+        "projectId",
+        "dataUrl",
+        "uploadedByUid",
+        "uploadedByName",
+        "createdAt"
+      ]
+    },
+    "WorkspaceSnapshot": {
+      "title": "WorkspaceSnapshot",
+      "description": "Immutable time-point backup snapshot of the shared workspace before a sync or restore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "syncCounter": {
+          "type": "integer"
+        },
+        "activeProjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activeWeek": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}-W?[0-9]{1,2}$"
+        },
+        "projects": {
+          "type": "array",
+          "description": "Up to 30 serialized project states captured at this restore timestamp."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "workspaceId",
+        "reason",
+        "createdByUid",
+        "createdByName",
+        "syncCounter",
+        "activeProjectId",
+        "activeWeek",
+        "projects",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Private user email and profile metadata restricted to owner and admin."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/SharedWorkspace" },
+      "description": "Shared company workspace holding project IDs, recent snapshot metadata, and global sync timestamps."
+    },
+    "/workspaces/{workspaceId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Active member registry controlling access to workspace subcollections."
+    },
+    "/workspaces/{workspaceId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/WorkspaceProject" },
+      "description": "Synchronized construction project documents."
+    },
+    "/workspaces/{workspaceId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMedia" },
+      "description": "Compressed construction site photo payloads."
+    },
+    "/workspaces/{workspaceId}/snapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSnapshot" },
+      "description": "Immutable time-point workspace restore snapshots."
+    }
+  }
+}
