@@ -220,9 +220,9 @@ export const DailyPhotosSection: React.FC<DailyPhotosSectionProps> = ({
             <button
               type="button"
               onClick={() => albumInputRef.current?.click()}
-              className="btn-3d-white inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold sm:min-h-0 sm:px-3.5"
+              className="btn-3d-teal inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold sm:min-h-0 sm:px-3.5"
             >
-              <ImagePlus className="h-4 w-4 text-[#28572b]" />
+              <ImagePlus className="h-4 w-4" />
               <span>Tải từ Album</span>
             </button>
           </div>
@@ -326,7 +326,9 @@ export const DailyPhotosSection: React.FC<DailyPhotosSectionProps> = ({
                     onSyncPhotoToWeekly(photo);
                     handleUpdatePhoto(photo.id, { syncedToWeekly: true });
                   }}
-                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfdcd3] bg-white px-3 py-1.5 text-xs font-semibold text-[#28572b] hover:bg-[#eef3f0] sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-[11px]"
+                  className={`${
+                    photo.syncedToWeekly ? 'btn-3d-teal' : 'btn-3d-white'
+                  } inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold sm:min-h-0 sm:px-2.5 sm:py-1 sm:text-[11px]`}
                 >
                   <Share2 className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                   <span>{photo.syncedToWeekly ? 'Cập nhật ảnh tuần' : 'Đưa vào Ảnh tuần'}</span>
@@ -336,7 +338,7 @@ export const DailyPhotosSection: React.FC<DailyPhotosSectionProps> = ({
                   type="button"
                   onClick={() => handleDeletePhoto(photo.id)}
                   title="Xóa ảnh"
-                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 rounded-lg border border-[#f5c2c2] bg-white px-3 py-1.5 text-xs font-semibold text-[#a62626] hover:bg-[#fdecec] sm:min-h-0 sm:px-2 sm:py-1 sm:text-[11px]"
+                  className="btn-3d-rose inline-flex min-h-[40px] cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold sm:min-h-0 sm:px-2 sm:py-1 sm:text-[11px]"
                 >
                   <Trash2 className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                   <span>Xóa</span>
@@ -367,7 +369,7 @@ export const DailyPhotosSection: React.FC<DailyPhotosSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setLiveCameraOpen(false)}
-                className="cursor-pointer rounded-lg p-1 text-[#55665c] hover:bg-[#eef3f0]"
+                className="btn-3d-slate cursor-pointer rounded-lg p-1.5"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -384,7 +386,7 @@ export const DailyPhotosSection: React.FC<DailyPhotosSectionProps> = ({
                         setLiveCameraOpen(false);
                         nativeCameraRef.current?.click();
                       }}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#2f7d36] px-3.5 py-2 text-xs font-semibold text-white"
+                      className="btn-3d-green inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold"
                     >
                       <Smartphone className="h-4 w-4" />
                       <span>Mở Camera thiết bị</span>
@@ -395,9 +397,9 @@ export const DailyPhotosSection: React.FC<DailyPhotosSectionProps> = ({
                         setLiveCameraOpen(false);
                         albumInputRef.current?.click();
                       }}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#17211b]"
+                      className="btn-3d-teal inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold"
                     >
-                      <ImagePlus className="h-4 w-4 text-[#28572b]" />
+                      <ImagePlus className="h-4 w-4" />
                       <span>Tải từ Album</span>
                     </button>
                   </div>
@@ -419,7 +421,7 @@ export const DailyPhotosSection: React.FC<DailyPhotosSectionProps> = ({
                 onClick={() =>
                   setFacingMode((m) => (m === 'environment' ? 'user' : 'environment'))
                 }
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#cfdcd3] bg-white px-3 py-2 text-xs font-semibold text-[#17211b] hover:bg-[#eef3f0]"
+                className="btn-3d-teal inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>Đổi camera ({facingMode === 'environment' ? 'Sau' : 'Trước'})</span>
@@ -429,7 +431,7 @@ export const DailyPhotosSection: React.FC<DailyPhotosSectionProps> = ({
                 <button
                   type="button"
                   onClick={() => setLiveCameraOpen(false)}
-                  className="min-h-[44px] cursor-pointer rounded-xl border border-[#cfdcd3] bg-white px-3.5 py-2 text-xs font-semibold text-[#17211b]"
+                  className="btn-3d-slate min-h-[44px] cursor-pointer rounded-xl px-3.5 py-2 text-xs font-bold"
                 >
                   Đóng
                 </button>

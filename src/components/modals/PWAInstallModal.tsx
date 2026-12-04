@@ -96,7 +96,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Đóng hướng dẫn cài đặt"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#eef3f0]"
+            className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
           >
             <X className="h-4 w-4" />
           </button>
@@ -157,14 +157,12 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
           )}
 
           {/* Platform Switcher for all device types */}
-          <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#dfe7e2] bg-[#f0f5f2] p-1 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
             <button
               type="button"
               onClick={() => setPlatformTab('iphone')}
-              className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                platformTab === 'iphone'
-                  ? 'bg-white text-[#28572b] shadow-xs'
-                  : 'text-[#55665c] hover:text-[#17211b]'
+              className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-xs font-bold ${
+                platformTab === 'iphone' ? 'btn-3d-green' : 'btn-3d-slate'
               }`}
             >
               <Apple className="h-3.5 w-3.5" />
@@ -173,10 +171,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
             <button
               type="button"
               onClick={() => setPlatformTab('android')}
-              className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                platformTab === 'android'
-                  ? 'bg-white text-[#28572b] shadow-xs'
-                  : 'text-[#55665c] hover:text-[#17211b]'
+              className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-xs font-bold ${
+                platformTab === 'android' ? 'btn-3d-green' : 'btn-3d-slate'
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" />
@@ -185,10 +181,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
             <button
               type="button"
               onClick={() => setPlatformTab('windows')}
-              className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                platformTab === 'windows'
-                  ? 'bg-white text-[#28572b] shadow-xs'
-                  : 'text-[#55665c] hover:text-[#17211b]'
+              className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-xs font-bold ${
+                platformTab === 'windows' ? 'btn-3d-green' : 'btn-3d-slate'
               }`}
             >
               <Monitor className="h-3.5 w-3.5" />
@@ -197,10 +191,8 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
             <button
               type="button"
               onClick={() => setPlatformTab('macos')}
-              className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                platformTab === 'macos'
-                  ? 'bg-white text-[#28572b] shadow-xs'
-                  : 'text-[#55665c] hover:text-[#17211b]'
+              className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-xs font-bold ${
+                platformTab === 'macos' ? 'btn-3d-green' : 'btn-3d-slate'
               }`}
             >
               <Laptop className="h-3.5 w-3.5" />
@@ -401,7 +393,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
               <button
                 type="button"
                 onClick={handleCopyUrl}
-                className="inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfdcd3] bg-white px-3 py-1.5 text-xs font-semibold text-[#28572b] hover:bg-[#eef3f0]"
+                className="btn-3d-teal inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copied ? 'Đã chép' : 'Chép link'}</span>
@@ -427,7 +419,7 @@ export const PWAInstallModal: React.FC<PWAInstallModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] flex-1 cursor-pointer rounded-xl border border-[#cfdcd3] bg-[#f9fbfa] px-4 py-2.5 text-sm font-semibold text-[#17211b] hover:bg-[#eef3f0]"
+            className="btn-3d-slate min-h-[44px] flex-1 cursor-pointer rounded-xl px-4 py-2.5 text-sm font-bold"
           >
             Đã hiểu, đóng
           </button>

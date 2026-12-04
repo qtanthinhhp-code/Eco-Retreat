@@ -659,7 +659,7 @@ export function aggregate(p: Project, week: string): AggregateResult {
   return { wk, days, cum, inWeek, a, b };
 }
 
-export function exportBoqCsv(proj: Project, week: string) {
+export function buildBoqCsvString(proj: Project, week: string): string {
   const cat = getCat(proj);
   const ag = aggregate(proj, week);
   const rows: (string | number)[][] = [
@@ -720,9 +720,16 @@ export function exportBoqCsv(proj: Project, week: string) {
   const csv = rows
     .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
     .join('\n');
-  const url = URL.createObjectURL(
-    new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' })
-  );
+  return csv;
+}
+
+export function buildBoqCsvBlob(proj: Project, week: string): Blob {
+  const csv = buildBoqCsvString(proj, week);
+  return new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+}
+
+export function exportBoqCsv(proj: Project, week: string) {
+  const url = URL.createObjectURL(buildBoqCsvBlob(proj, week));
   const a = document.createElement('a');
   a.href = url;
   a.download = `BOQ_${proj.id}_${week}.csv`;

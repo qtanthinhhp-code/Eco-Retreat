@@ -297,7 +297,7 @@ export const BoqTab: React.FC<BoqTabProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddForm(false)}
-                className="cursor-pointer rounded-lg border border-[#cfdcd3] bg-white px-3 py-1.5 text-xs font-semibold text-[#17211b]"
+                className="btn-3d-slate cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold"
               >
                 Hủy
               </button>
@@ -522,7 +522,7 @@ export const BoqTab: React.FC<BoqTabProps> = ({
                                 type="button"
                                 onClick={() => saveEditRow(l.r)}
                                 title="Lưu"
-                                className="cursor-pointer rounded bg-[#2f7d36] p-1 text-white"
+                                className="btn-3d-green cursor-pointer rounded-md p-1"
                               >
                                 <Check className="h-3.5 w-3.5" />
                               </button>
@@ -530,7 +530,7 @@ export const BoqTab: React.FC<BoqTabProps> = ({
                                 type="button"
                                 onClick={() => setEditingRowR(null)}
                                 title="Hủy"
-                                className="cursor-pointer rounded border border-[#cfdcd3] bg-white p-1 text-[#55665c]"
+                                className="btn-3d-slate cursor-pointer rounded-md p-1"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -541,7 +541,7 @@ export const BoqTab: React.FC<BoqTabProps> = ({
                                 type="button"
                                 onClick={() => onOpenDaily(l.r)}
                                 title="Nhập báo cáo ngày cho đầu mục này"
-                                className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#b46c0a]/40 bg-[#fff8e8] px-1.5 py-0.5 text-[11px] font-semibold text-[#92400e] hover:bg-[#fef3c7]"
+                                className="btn-3d-cream inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold"
                               >
                                 <Plus className="h-3 w-3" />
                                 <span>Ngày</span>
@@ -550,7 +550,7 @@ export const BoqTab: React.FC<BoqTabProps> = ({
                                 type="button"
                                 onClick={() => startEditRow(l)}
                                 title="Chỉnh sửa đầu mục"
-                                className="cursor-pointer rounded p-1 text-[#55665c] hover:bg-[#eef3f0] hover:text-[#28572b]"
+                                className="btn-3d-teal cursor-pointer rounded-md p-1"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -559,7 +559,7 @@ export const BoqTab: React.FC<BoqTabProps> = ({
                                   type="button"
                                   onClick={() => onDeleteBoqItem(l.r)}
                                   title="Xóa đầu mục"
-                                  className="cursor-pointer rounded p-1 text-[#55665c] hover:bg-[#fdecec] hover:text-[#a62626]"
+                                  className="btn-3d-rose cursor-pointer rounded-md p-1"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>

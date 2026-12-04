@@ -95,9 +95,10 @@ const STANDALONE_GUIDE_HTML = `<!DOCTYPE html>
     <tr><td><b>7. An toàn &amp; Đề xuất</b></td><td>Đánh giá mức an toàn, % tuân thủ PPE, sự cố &amp; danh sách đề xuất/kiến nghị theo mức ưu tiên.</td></tr>
   </table>
 
-  <h2>4. Khôi phục dữ liệu theo mốc thời gian &amp; In ấn</h2>
+  <h2>4. Google Drive, Khôi phục dữ liệu &amp; In ấn</h2>
   <div class="card">
     <ul>
+      <li><strong>Google Drive (Lưu &amp; Mở hồ sơ công trình):</strong> Bấm nút <strong>Google Drive</strong> trên thanh đầu trang (hoặc trong hộp thoại In/Xuất &amp; AI nhập liệu) để lưu trực tiếp <i>Báo cáo ngày (.xls)</i>, <i>Báo cáo tuần (.xls)</i>, <i>Bảng BOQ (.csv)</i> và bản <i>Sao lưu (.json)</i> lên thư mục dự án trên Drive; hoặc chọn file Excel/PDF tiến độ, ảnh/PDF sổ tay từ Google Drive đưa thẳng vào AI phân tích. Mọi thao tác ghi/xóa đều có bước xác nhận trước khi thực hiện.</li>
       <li><strong>Khôi phục theo giờ:</strong> Khi nhập sai hoặc đồng bộ nhầm, bấm <strong>Khôi phục theo giờ</strong> &rarr; chọn Ngày/Giờ trước khi sai &rarr; bấm <strong>Chọn mốc trước giờ này</strong> và tích đẩy lên đám mây chung để cả nhóm quay về bản đúng.</li>
       <li><strong>In PDF / Máy in WiFi &amp; Excel:</strong> Bấm <strong>In PDF / WiFi &middot; Excel</strong> để in báo cáo ngày/tuần ra giấy qua máy in WiFi (AirPrint/Windows/Android), lưu PDF hoặc tải file Excel <code>.xls</code> và <code>CSV BOQ</code>.</li>
     </ul>
@@ -203,7 +204,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
             <button
               type="button"
               onClick={handleDownloadGuideHtml}
-              className="btn-3d-white inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold text-[#255d28]"
+              className="btn-3d-teal inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold"
             >
               <FileDown className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Tải tệp HTML</span>
@@ -212,7 +213,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
             <button
               type="button"
               onClick={handlePrintGuide}
-              className="btn-3d-green inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold"
+              className="btn-3d-green inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold"
             >
               <Printer className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">In / Lưu PDF</span>
@@ -222,7 +223,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Đóng hướng dẫn sử dụng"
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#e5efe7]"
+              className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
             >
               <X className="h-4 w-4" />
             </button>
@@ -234,8 +235,8 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveSection('guide')}
-            className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-bold ${
-              activeSection === 'guide' ? 'btn-3d-amber' : 'btn-3d-white text-[#17211b]'
+            className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold ${
+              activeSection === 'guide' ? 'btn-3d-amber' : 'btn-3d-white'
             }`}
           >
             <BookOpen className="h-4 w-4" />
@@ -244,8 +245,8 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
           <button
             type="button"
             onClick={() => setActiveSection('install')}
-            className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-bold ${
-              activeSection === 'install' ? 'btn-3d-amber' : 'btn-3d-white text-[#17211b]'
+            className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold ${
+              activeSection === 'install' ? 'btn-3d-amber' : 'btn-3d-white'
             }`}
           >
             <Download className="h-4 w-4" />
@@ -269,7 +270,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
               <button
                 type="button"
                 onClick={handleCopyUrl}
-                className="no-print btn-3d-white inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold text-[#255d28]"
+                className="no-print btn-3d-teal inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copied ? 'Đã sao chép' : 'Chép link chia sẻ'}</span>
@@ -446,13 +447,14 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                 <div className="rounded-xl border border-[#dfe7e2] bg-white p-4">
                   <h4 className="mb-1.5 flex items-center gap-1.5 text-sm font-extrabold text-[#255d28]">
                     <Printer className="h-4 w-4 text-[#255d28]" />
-                    <span>4. In PDF / Máy in WiFi &amp; Excel</span>
+                    <span>4. Google Drive, In PDF / WiFi &amp; Excel</span>
                   </h4>
                   <p className="text-xs leading-relaxed text-[#334139]">
-                    Bấm <strong>In PDF / WiFi · Excel</strong> để in trực tiếp qua máy in WiFi
-                    (AirPrint trên iPhone/iPad hoặc máy in mạng trên Windows/Android), lưu dưới dạng{' '}
-                    <strong>PDF</strong> hoặc tải bảng tính <strong>Excel (.xls)</strong> và{' '}
-                    <strong>CSV BOQ</strong>.
+                    Bấm <strong>In PDF / WiFi · Excel</strong> để in qua máy in WiFi, lưu{' '}
+                    <strong>PDF</strong> hoặc xuất <strong>Excel (.xls) / CSV BOQ</strong>. Bấm{' '}
+                    <strong>Google Drive</strong> để lưu thẳng báo cáo &amp; bản sao lưu{' '}
+                    <code>.json</code> lên thư mục <em>Ha Xanh House - Ho So Cong Trinh</em>, hoặc
+                    chọn file Excel/PDF/Ảnh từ Google Drive nạp trực tiếp vào AI.
                   </p>
                 </div>
               </div>
@@ -477,14 +479,12 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
               )}
 
               {/* Device Selector */}
-              <div className="no-print grid grid-cols-2 gap-1.5 rounded-xl border border-[#dfe7e2] bg-[#f0f5f2] p-1 sm:grid-cols-4">
+              <div className="no-print grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 <button
                   type="button"
                   onClick={() => setDeviceTab('iphone')}
-                  className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                    deviceTab === 'iphone'
-                      ? 'bg-white text-[#255d28] shadow-xs'
-                      : 'text-[#55665c] hover:text-[#17211b]'
+                  className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-bold ${
+                    deviceTab === 'iphone' ? 'btn-3d-green' : 'btn-3d-slate'
                   }`}
                 >
                   <Apple className="h-3.5 w-3.5" />
@@ -493,10 +493,8 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setDeviceTab('android')}
-                  className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                    deviceTab === 'android'
-                      ? 'bg-white text-[#255d28] shadow-xs'
-                      : 'text-[#55665c] hover:text-[#17211b]'
+                  className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-bold ${
+                    deviceTab === 'android' ? 'btn-3d-green' : 'btn-3d-slate'
                   }`}
                 >
                   <Smartphone className="h-3.5 w-3.5" />
@@ -505,10 +503,8 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setDeviceTab('windows')}
-                  className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                    deviceTab === 'windows'
-                      ? 'bg-white text-[#255d28] shadow-xs'
-                      : 'text-[#55665c] hover:text-[#17211b]'
+                  className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-bold ${
+                    deviceTab === 'windows' ? 'btn-3d-green' : 'btn-3d-slate'
                   }`}
                 >
                   <Monitor className="h-3.5 w-3.5" />
@@ -517,10 +513,8 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setDeviceTab('macos')}
-                  className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-bold transition ${
-                    deviceTab === 'macos'
-                      ? 'bg-white text-[#255d28] shadow-xs'
-                      : 'text-[#55665c] hover:text-[#17211b]'
+                  className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-bold ${
+                    deviceTab === 'macos' ? 'btn-3d-green' : 'btn-3d-slate'
                   }`}
                 >
                   <Laptop className="h-3.5 w-3.5" />
@@ -645,7 +639,7 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-3d-white min-h-[40px] cursor-pointer rounded-xl px-5 py-2 text-xs font-bold text-[#17211b]"
+            className="btn-3d-slate min-h-[40px] cursor-pointer rounded-xl px-5 py-2 text-xs font-bold"
           >
             Đóng hướng dẫn
           </button>

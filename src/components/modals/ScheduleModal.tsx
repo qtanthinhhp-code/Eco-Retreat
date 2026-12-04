@@ -159,7 +159,8 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#eef3f0]"
+            aria-label="Đóng tiến độ"
+            className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
           >
             <X className="h-4 w-4" />
           </button>
@@ -406,7 +407,8 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleRemoveExtension(ext.id)}
-                      className="cursor-pointer rounded-lg p-1.5 text-[#a62626] hover:bg-[#fdecec]"
+                      aria-label="Xóa gia hạn"
+                      className="btn-3d-rose cursor-pointer rounded-lg p-1.5"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -502,7 +504,8 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                           milestones: cur.milestones.filter((m) => m.id !== ms.id),
                         }))
                       }
-                      className="cursor-pointer rounded p-1.5 text-[#a62626] hover:bg-[#fdecec]"
+                      aria-label="Xóa mốc tiến độ"
+                      className="btn-3d-rose cursor-pointer rounded-lg p-1.5"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -544,7 +547,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                 <button
                   type="button"
                   onClick={handleAddMilestone}
-                  className="btn-3d-white inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#255d28] sm:min-h-0"
+                  className="btn-3d-teal inline-flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold sm:min-h-0"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Thêm mốc</span>
@@ -557,7 +560,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn-3d-white min-h-[44px] cursor-pointer rounded-xl px-4 py-2 text-sm font-bold sm:min-h-0"
+              className="btn-3d-slate min-h-[44px] cursor-pointer rounded-xl px-4 py-2 text-sm font-bold sm:min-h-0"
             >
               Đóng
             </button>

@@ -103,22 +103,22 @@ export const SafetyTab: React.FC<SafetyTabProps> = ({
               const style =
                 r === 'Đạt'
                   ? active
-                    ? 'border-[#16a34a] bg-[#16a34a] text-white'
-                    : 'border-[#dfe7e2] bg-white text-[#1f6e33] hover:bg-[#e7f5ea]'
+                    ? 'btn-3d-green'
+                    : 'btn-3d-white'
                   : r === 'Cảnh báo'
                     ? active
-                      ? 'border-[#d97706] bg-[#d97706] text-white'
-                      : 'border-[#dfe7e2] bg-white text-[#92400e] hover:bg-[#fef3c7]'
+                      ? 'btn-3d-amber'
+                      : 'btn-3d-cream'
                     : active
-                      ? 'border-[#dc2626] bg-[#dc2626] text-white'
-                      : 'border-[#dfe7e2] bg-white text-[#a62626] hover:bg-[#fdecec]';
+                      ? 'btn-3d-red'
+                      : 'btn-3d-rose';
 
               return (
                 <button
                   key={r}
                   type="button"
                   onClick={() => updateField('rating', r)}
-                  className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-bold transition ${style}`}
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold ${style}`}
                 >
                   {r}
                 </button>
@@ -376,7 +376,7 @@ export const SafetyTab: React.FC<SafetyTabProps> = ({
                         type="button"
                         onClick={() => deleteProposal(item.id)}
                         title="Xóa đề xuất"
-                        className="cursor-pointer rounded-lg border border-[#f5c2c2] bg-white p-1.5 text-[#a62626] hover:bg-[#fdecec]"
+                        className="btn-3d-rose cursor-pointer rounded-lg p-1.5"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

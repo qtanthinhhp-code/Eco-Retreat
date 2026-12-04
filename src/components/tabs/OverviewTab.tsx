@@ -243,9 +243,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <button
                 type="button"
                 onClick={onOpenVariationModal}
-                className="btn-3d-white inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold"
+                className="btn-3d-teal inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold"
               >
-                <Coins className="h-3.5 w-3.5 text-[#095c7d]" />
+                <Coins className="h-3.5 w-3.5" />
                 <span>Cập nhật đơn giá &amp; phát sinh BOQ</span>
               </button>
             </div>
@@ -421,7 +421,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <button
                 type="button"
                 onClick={() => setShowMaterialDetails((v) => !v)}
-                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg border border-[#cfdcd3] bg-white px-3 py-1.5 text-xs font-semibold text-[#255d28] hover:bg-[#eef3f0]"
+                className="btn-3d-teal inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold"
               >
                 {showMaterialDetails ? (
                   <ChevronUp className="h-3.5 w-3.5" />
@@ -438,7 +438,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               type="button"
               onClick={() => setCostModalOpen(true)}
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#cfdcd3] bg-[#f4f8f5] px-3 py-1.5 text-xs font-bold text-[#255d28] hover:bg-[#e7f1ea]"
+              className="btn-3d-cream inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Chỉnh đơn giá</span>
@@ -774,7 +774,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <button
                 type="button"
                 onClick={() => setEditing(true)}
-                className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#cfdcd3] bg-white px-3 py-1.5 text-xs font-semibold text-[#28572b] hover:bg-[#eef3f0]"
+                className="btn-3d-teal inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold"
               >
                 <Pencil className="h-3.5 w-3.5" />
                 <span>Chỉnh sửa thông tin dự án</span>
@@ -783,7 +783,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="min-h-[36px] cursor-pointer whitespace-nowrap rounded-lg border border-[#cfdcd3] bg-white px-3 py-1.5 text-xs font-semibold text-[#55665c] hover:bg-[#eef3f0]"
+                className="btn-3d-slate min-h-[36px] cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold"
               >
                 Hủy chỉnh sửa
               </button>
@@ -906,7 +906,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="submit"
-                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#28572b] bg-[#2f7d36] px-4 py-2 text-sm font-semibold text-white hover:bg-[#28572b]"
+                className="btn-3d-green inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold"
               >
                 <Check className="h-4 w-4" />
                 <span>Lưu thông tin dự án</span>
@@ -978,9 +978,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <button
             type="button"
             onClick={onDuplicateProject}
-            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#cfdcd3] bg-white px-3 py-2 text-xs font-semibold text-[#17211b] hover:bg-[#eef3f0]"
+            className="btn-3d-violet inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-bold"
           >
-            <Copy className="h-3.5 w-3.5 text-[#28572b]" />
+            <Copy className="h-3.5 w-3.5" />
             <span>Nhân bản dự án hiện tại</span>
           </button>
 
@@ -990,7 +990,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#f5c2c2] bg-white px-3 py-2 text-xs font-semibold text-[#a62626] hover:bg-[#fdecec]"
+                  className="btn-3d-rose inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-bold"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Xóa dự án này</span>
@@ -1004,14 +1004,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                       onDeleteProject();
                       setConfirmDelete(false);
                     }}
-                    className="cursor-pointer rounded bg-[#dc2626] px-2.5 py-1 font-semibold text-white"
+                    className="btn-3d-red cursor-pointer rounded-md px-2.5 py-1 font-bold"
                   >
                     Xác nhận
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(false)}
-                    className="cursor-pointer rounded bg-white px-2.5 py-1 font-semibold text-[#17211b]"
+                    className="btn-3d-slate cursor-pointer rounded-md px-2.5 py-1 font-bold"
                   >
                     Hủy
                   </button>
@@ -1024,7 +1024,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="ml-auto inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#dfe7e2] bg-[#f9fbfa] px-3 py-2 text-xs font-medium text-[#55665c] hover:bg-[#eef3f0]"
+              className="btn-3d-slate ml-auto inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-bold"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Khôi phục dữ liệu mẫu ban đầu</span>
@@ -1038,14 +1038,14 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                   onResetDefaults();
                   setConfirmReset(false);
                 }}
-                className="cursor-pointer rounded bg-[#d97706] px-2.5 py-1 font-semibold text-white"
+                className="btn-3d-amber cursor-pointer rounded-md px-2.5 py-1 font-bold"
               >
                 Khôi phục
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="cursor-pointer rounded bg-white px-2.5 py-1 font-semibold text-[#17211b]"
+                className="btn-3d-slate cursor-pointer rounded-md px-2.5 py-1 font-bold"
               >
                 Hủy
               </button>

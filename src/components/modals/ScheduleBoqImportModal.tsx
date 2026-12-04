@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -7,12 +7,14 @@ import {
   ClipboardPaste,
   FileSpreadsheet,
   FileText,
+  HardDrive,
   Loader2,
   Sparkles,
   Trash2,
   Upload,
   X,
 } from 'lucide-react';
+import type { DrivePickedAttachment } from './GoogleDriveModal';
 import type {
   AiParsedScheduleBoq,
   AiParsedScheduleMilestone,
@@ -75,6 +77,9 @@ export interface ScheduleBoqApplyPayload {
 interface ScheduleBoqImportModalProps {
   open: boolean;
   project: Project;
+  externalAttachment?: DrivePickedAttachment | null;
+  onConsumeExternalAttachment?: () => void;
+  onOpenDrivePicker?: () => void;
   onApply: (payload: ScheduleBoqApplyPayload) => void;
   onClose: () => void;
   onToast: (msg: string) => void;
@@ -105,6 +110,9 @@ function formatBytes(bytes: number): string {
 export const ScheduleBoqImportModal: React.FC<ScheduleBoqImportModalProps> = ({
   open,
   project,
+  externalAttachment = null,
+  onConsumeExternalAttachment,
+  onOpenDrivePicker,
   onApply,
   onClose,
   onToast,
@@ -158,6 +166,41 @@ export const ScheduleBoqImportModal: React.FC<ScheduleBoqImportModalProps> = ({
   const [milestones, setMilestones] = useState<AiParsedScheduleMilestone[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open || !externalAttachment) return;
+    const lower = externalAttachment.name.toLowerCase();
+    const kindLabel =
+      lower.endsWith('.xlsx') || externalAttachment.mimeType.includes('spreadsheetml')
+        ? 'Excel (.xlsx)'
+        : lower.endsWith('.xls') || externalAttachment.mimeType.includes('ms-excel')
+          ? 'Excel (.xls)'
+          : lower.endsWith('.csv') || externalAttachment.mimeType === 'text/csv'
+            ? 'Bảng CSV'
+            : lower.endsWith('.pdf') || externalAttachment.mimeType === 'application/pdf'
+              ? 'Tài liệu PDF'
+              : externalAttachment.mimeType.startsWith('image/')
+                ? 'Ảnh bảng tiến độ'
+                : 'Tệp từ Google Drive';
+
+    setParsed(null);
+    setErrorMsg(null);
+    setAttachments((prev) => {
+      if (prev.length >= 5) return prev;
+      return [
+        ...prev,
+        {
+          id: `sch_drv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name: externalAttachment.name,
+          mimeType: externalAttachment.mimeType,
+          sizeBytes: externalAttachment.sizeBytes,
+          base64Data: externalAttachment.base64Data,
+          kindLabel,
+        },
+      ];
+    });
+    onConsumeExternalAttachment?.();
+  }, [open, externalAttachment, onConsumeExternalAttachment]);
 
   if (!open) return null;
 
@@ -454,7 +497,7 @@ export const ScheduleBoqImportModal: React.FC<ScheduleBoqImportModalProps> = ({
           <button
             type="button"
             onClick={resetAndClose}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#eef3f0]"
+            className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
             aria-label="Đóng"
           >
             <X className="h-4 w-4" />
@@ -485,6 +528,16 @@ export const ScheduleBoqImportModal: React.FC<ScheduleBoqImportModalProps> = ({
                   <Upload className="h-4 w-4" />
                   <span>Chọn File Excel / PDF Tiến độ</span>
                 </button>
+                {onOpenDrivePicker && (
+                  <button
+                    type="button"
+                    onClick={onOpenDrivePicker}
+                    className="btn-3d-teal inline-flex min-h-[42px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold"
+                  >
+                    <HardDrive className="h-4 w-4" />
+                    <span>Chọn từ Google Drive</span>
+                  </button>
+                )}
                 <span className="text-[11px] text-[#55665c]">
                   Hỗ trợ: <strong>.xlsx</strong>, <strong>.csv</strong>, <strong>.pdf</strong>, ảnh chụp bảng tiến độ (tối đa 9.5MB/tệp)
                 </span>
@@ -531,7 +584,7 @@ export const ScheduleBoqImportModal: React.FC<ScheduleBoqImportModalProps> = ({
                         onClick={() =>
                           setAttachments((prev) => prev.filter((x) => x.id !== att.id))
                         }
-                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#a62626] hover:bg-[#fdecec]"
+                        className="btn-3d-rose flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg"
                         aria-label="Xóa tệp"
                       >
                         <X className="h-4 w-4" />
@@ -551,7 +604,7 @@ export const ScheduleBoqImportModal: React.FC<ScheduleBoqImportModalProps> = ({
                 <button
                   type="button"
                   onClick={handlePasteClipboard}
-                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#cfdcd3] bg-white px-2.5 py-1 text-xs font-semibold text-[#095c7d] hover:bg-[#f0f7fa]"
+                  className="btn-3d-teal inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1 text-xs font-bold"
                 >
                   <ClipboardPaste className="h-3.5 w-3.5" />
                   <span>Dán từ Clipboard</span>
@@ -576,7 +629,7 @@ export const ScheduleBoqImportModal: React.FC<ScheduleBoqImportModalProps> = ({
                 <button
                   type="button"
                   onClick={resetAndClose}
-                  className="min-h-[40px] cursor-pointer whitespace-nowrap rounded-xl border border-[#cfdcd3] bg-white px-4 py-2 text-xs font-semibold text-[#55665c] hover:bg-[#eef3f0]"
+                  className="btn-3d-slate min-h-[40px] cursor-pointer whitespace-nowrap rounded-xl px-4 py-2 text-xs font-bold"
                 >
                   Đóng
                 </button>
@@ -637,28 +690,24 @@ export const ScheduleBoqImportModal: React.FC<ScheduleBoqImportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setBoqUpdateMode('sync_cumulative')}
-                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-left text-xs ${
-                      boqUpdateMode === 'sync_cumulative'
-                        ? 'border-[#255d28] bg-[#e7f5ea] font-bold text-[#255d28]'
-                        : 'border-[#cfdcd3] bg-white text-[#55665c]'
+                    className={`cursor-pointer rounded-xl px-3 py-2 text-left text-xs ${
+                      boqUpdateMode === 'sync_cumulative' ? 'btn-3d-white font-bold' : 'btn-3d-slate'
                     }`}
                   >
-                    <div>Khớp đúng tổng Lũy kế (Khuyên dùng)</div>
-                    <div className="mt-0.5 text-[10px] font-normal text-[#4d6154]">
+                    <div className="font-bold">Khớp đúng tổng Lũy kế (Khuyên dùng)</div>
+                    <div className="mt-0.5 text-[10px] font-normal opacity-90">
                       Tự cân chỉnh cột Đã TH (hồ sơ) để Lũy kế BOQ khớp 100% file tiến độ
                     </div>
                   </button>
                   <button
                     type="button"
                     onClick={() => setBoqUpdateMode('delta_entry')}
-                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-left text-xs ${
-                      boqUpdateMode === 'delta_entry'
-                        ? 'border-[#095c7d] bg-[#f0f7fa] font-bold text-[#095c7d]'
-                        : 'border-[#cfdcd3] bg-white text-[#55665c]'
+                    className={`cursor-pointer rounded-xl px-3 py-2 text-left text-xs ${
+                      boqUpdateMode === 'delta_entry' ? 'btn-3d-teal font-bold' : 'btn-3d-slate'
                     }`}
                   >
-                    <div>Ghi nhận phần tăng thêm vào Ngày chốt</div>
-                    <div className="mt-0.5 text-[10px] font-normal text-[#4d6154]">
+                    <div className="font-bold">Ghi nhận phần tăng thêm vào Ngày chốt</div>
+                    <div className="mt-0.5 text-[10px] font-normal opacity-90">
                       Tạo bản ghi ngày cho phần KL chênh lệch tăng thêm so với hiện tại
                     </div>
                   </button>
@@ -799,7 +848,7 @@ export const ScheduleBoqImportModal: React.FC<ScheduleBoqImportModalProps> = ({
                             onClick={() =>
                               setMilestones((prev) => prev.filter((_, i) => i !== idx))
                             }
-                            className="cursor-pointer rounded p-1 text-[#a62626] hover:bg-[#fdecec]"
+                            className="btn-3d-rose cursor-pointer rounded-lg p-1.5"
                             aria-label="Xóa mốc"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -884,23 +933,22 @@ export const ScheduleBoqImportModal: React.FC<ScheduleBoqImportModalProps> = ({
                   </span>
                 </label>
                 {boqRows.length > 0 && (
-                  <div className="flex items-center gap-2 text-[11px]">
+                  <div className="flex items-center gap-1.5 text-[11px]">
                     <button
                       type="button"
                       onClick={() =>
                         setBoqRows((prev) => prev.map((r) => ({ ...r, selected: true })))
                       }
-                      className="cursor-pointer font-semibold text-[#095c7d] hover:underline"
+                      className="btn-3d-teal cursor-pointer rounded-lg px-2.5 py-1 font-bold"
                     >
                       Chọn tất cả
                     </button>
-                    <span className="text-[#cfdcd3]">|</span>
                     <button
                       type="button"
                       onClick={() =>
                         setBoqRows((prev) => prev.map((r) => ({ ...r, selected: false })))
                       }
-                      className="cursor-pointer font-semibold text-[#55665c] hover:underline"
+                      className="btn-3d-slate cursor-pointer rounded-lg px-2.5 py-1 font-bold"
                     >
                       Bỏ chọn tất cả
                     </button>
@@ -1118,7 +1166,7 @@ export const ScheduleBoqImportModal: React.FC<ScheduleBoqImportModalProps> = ({
               <button
                 type="button"
                 onClick={() => setParsed(null)}
-                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#cfdcd3] bg-white px-3.5 py-2 text-xs font-semibold text-[#17211b] hover:bg-[#eef3f0]"
+                className="btn-3d-slate inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Chọn file tiến độ khác</span>

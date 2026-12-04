@@ -109,10 +109,8 @@ export const MaterialsTab: React.FC<MaterialsTabProps> = ({
                   if (k === 'MM' && newUnit === 'm3') setNewUnit('ca máy');
                   if (k === 'VT' && newUnit === 'ca máy') setNewUnit('m3');
                 }}
-                className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-semibold ${
-                  newKind === k
-                    ? 'border-[#28572b] bg-[#e7f5ea] text-[#1f6e33]'
-                    : 'border-[#dfe7e2] bg-[#fafcfb] text-[#55665c]'
+                className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-bold ${
+                  newKind === k ? 'btn-3d-green' : 'btn-3d-white'
                 }`}
               >
                 {k === 'VT' ? 'Vật tư (VT)' : 'Máy móc (MM)'}
@@ -215,7 +213,7 @@ export const MaterialsTab: React.FC<MaterialsTabProps> = ({
                 className="w-48 rounded-lg border border-[#cfdcd3] py-1.5 pr-2.5 pl-8 text-xs outline-none focus:border-[#3b7a3e]"
               />
             </div>
-            <div className="flex overflow-hidden rounded-lg border border-[#cfdcd3]">
+            <div className="flex gap-1.5">
               {[
                 { id: 'all' as const, label: 'Tất cả' },
                 { id: 'VT' as const, label: 'Vật tư' },
@@ -225,10 +223,8 @@ export const MaterialsTab: React.FC<MaterialsTabProps> = ({
                   key={btn.id}
                   type="button"
                   onClick={() => setKindFilter(btn.id)}
-                  className={`cursor-pointer px-2.5 py-1.5 text-xs font-semibold ${
-                    kindFilter === btn.id
-                      ? 'bg-[#28572b] text-white'
-                      : 'bg-white text-[#55665c] hover:bg-[#eef3f0]'
+                  className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-bold ${
+                    kindFilter === btn.id ? 'btn-3d-green' : 'btn-3d-white'
                   }`}
                 >
                   {btn.label}
@@ -308,7 +304,7 @@ export const MaterialsTab: React.FC<MaterialsTabProps> = ({
                         type="button"
                         onClick={() => handleDelete(idx)}
                         title="Xóa dòng"
-                        className="cursor-pointer rounded p-1 text-[#55665c] hover:bg-[#fdecec] hover:text-[#a62626]"
+                        className="btn-3d-rose cursor-pointer rounded-md p-1.5"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

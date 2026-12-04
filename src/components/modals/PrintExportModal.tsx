@@ -4,6 +4,7 @@ import {
   ClipboardEdit,
   FileDown,
   FileSpreadsheet,
+  HardDrive,
   Printer,
   Wifi,
   X,
@@ -20,6 +21,7 @@ interface PrintExportModalProps {
   onPrintWeekly: () => void;
   onExportWeeklyExcel: () => void;
   onExportBoqCsv: () => void;
+  onUploadToDrive?: (kind: 'daily_excel' | 'weekly_excel' | 'boq_csv') => void;
   onClose: () => void;
 }
 
@@ -33,6 +35,7 @@ export const PrintExportModal: React.FC<PrintExportModalProps> = ({
   onPrintWeekly,
   onExportWeeklyExcel,
   onExportBoqCsv,
+  onUploadToDrive,
   onClose,
 }) => {
   if (!open) return null;
@@ -66,7 +69,7 @@ export const PrintExportModal: React.FC<PrintExportModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Đóng hộp thoại in và xuất"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#e5efe7]"
+            className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
           >
             <X className="h-4 w-4" />
           </button>
@@ -105,12 +108,25 @@ export const PrintExportModal: React.FC<PrintExportModalProps> = ({
               <button
                 type="button"
                 onClick={onExportDailyExcel}
-                className="btn-3d-white flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-[#215124]"
+                className="btn-3d-teal flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold"
               >
-                <FileSpreadsheet className="h-4 w-4 text-[#2f7d36]" />
+                <FileSpreadsheet className="h-4 w-4" />
                 <span>Xuất Excel ngày (.xls)</span>
               </button>
             </div>
+            {onUploadToDrive && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onUploadToDrive('daily_excel');
+                }}
+                className="btn-3d-violet mt-2 flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
+              >
+                <HardDrive className="h-3.5 w-3.5" />
+                <span>Lưu Báo cáo ngày (.xls) lên Google Drive</span>
+              </button>
+            )}
           </div>
 
           {/* 2. Báo cáo tuần */}
@@ -143,20 +159,46 @@ export const PrintExportModal: React.FC<PrintExportModalProps> = ({
               <button
                 type="button"
                 onClick={onExportWeeklyExcel}
-                className="btn-3d-white flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-[#215124]"
+                className="btn-3d-teal flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold"
               >
-                <FileSpreadsheet className="h-4 w-4 text-[#2f7d36]" />
+                <FileSpreadsheet className="h-4 w-4" />
                 <span>Xuất Excel tuần</span>
               </button>
               <button
                 type="button"
                 onClick={onExportBoqCsv}
-                className="btn-3d-white flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
+                className="btn-3d-cream flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold"
               >
-                <FileDown className="h-4 w-4 text-[#28572b]" />
+                <FileDown className="h-4 w-4" />
                 <span>Xuất CSV BOQ</span>
               </button>
             </div>
+            {onUploadToDrive && (
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onUploadToDrive('weekly_excel');
+                  }}
+                  className="btn-3d-violet flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
+                >
+                  <HardDrive className="h-3.5 w-3.5" />
+                  <span>Lưu BC Tuần (.xls) lên Drive</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onUploadToDrive('boq_csv');
+                  }}
+                  className="btn-3d-violet flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
+                >
+                  <HardDrive className="h-3.5 w-3.5" />
+                  <span>Lưu Bảng BOQ (.csv) lên Drive</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* 3. Mẹo kết nối máy in WiFi / Xuất PDF trên điện thoại */}
@@ -180,7 +222,7 @@ export const PrintExportModal: React.FC<PrintExportModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-3d-white min-h-[44px] w-full cursor-pointer rounded-xl py-2 text-sm font-semibold"
+            className="btn-3d-slate min-h-[44px] w-full cursor-pointer rounded-xl py-2 text-sm font-bold"
           >
             Đóng
           </button>

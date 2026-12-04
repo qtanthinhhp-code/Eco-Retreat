@@ -22,8 +22,8 @@ function escHtml(v: unknown): string {
     .replace(/"/g, '&quot;');
 }
 
-function downloadExcelWorkbook(filename: string, sheetTitle: string, bodyHtml: string) {
-  const html = `<!DOCTYPE html>
+export function wrapExcelWorkbookHtml(sheetTitle: string, bodyHtml: string): string {
+  return `<!DOCTYPE html>
 <html xmlns:o="urn:schemas-microsoft-com:office:office"
       xmlns:x="urn:schemas-microsoft-com:office:excel"
       xmlns="http://www.w3.org/TR/REC-html40">
@@ -47,7 +47,10 @@ function downloadExcelWorkbook(filename: string, sheetTitle: string, bodyHtml: s
   ${bodyHtml}
 </body>
 </html>`;
+}
 
+function downloadExcelWorkbook(filename: string, sheetTitle: string, bodyHtml: string) {
+  const html = wrapExcelWorkbookHtml(sheetTitle, bodyHtml);
   const blob = new Blob(['\uFEFF' + html], {
     type: 'application/vnd.ms-excel;charset=utf-8;',
   });
@@ -59,7 +62,7 @@ function downloadExcelWorkbook(filename: string, sheetTitle: string, bodyHtml: s
   URL.revokeObjectURL(url);
 }
 
-export function exportDailyExcel(project: Project, week: string, date: string) {
+export function buildDailyExcelBody(project: Project, week: string, date: string): string {
   const cat = getCat(project);
   const log = getDailyLog(project, week, date);
   const dailyEntries = (project.entries || []).filter((e) => e.date === date);
@@ -300,14 +303,28 @@ export function exportDailyExcel(project: Project, week: string, date: string) {
     </table>
   `;
 
+  return body;
+}
+
+export function buildDailyExcelBlob(project: Project, week: string, date: string): Blob {
+  const html = wrapExcelWorkbookHtml(
+    `Báo cáo ngày ${fmtDateVn(date)}`,
+    buildDailyExcelBody(project, week, date)
+  );
+  return new Blob(['\uFEFF' + html], {
+    type: 'application/vnd.ms-excel;charset=utf-8;',
+  });
+}
+
+export function exportDailyExcel(project: Project, week: string, date: string) {
   downloadExcelWorkbook(
     `BaoCaoNgay_${project.id}_${date}.xls`,
     `Báo cáo ngày ${fmtDateVn(date)}`,
-    body
+    buildDailyExcelBody(project, week, date)
   );
 }
 
-export function exportWeeklyExcel(project: Project, week: string) {
+export function buildWeeklyExcelBody(project: Project, week: string): string {
   const cat = getCat(project);
   const ag = aggregate(project, week);
   const bundle = getWeekBundle(project, week);
@@ -528,9 +545,23 @@ export function exportWeeklyExcel(project: Project, week: string) {
     </table>
   `;
 
+  return body;
+}
+
+export function buildWeeklyExcelBlob(project: Project, week: string): Blob {
+  const html = wrapExcelWorkbookHtml(
+    `Báo cáo tuần ${week}`,
+    buildWeeklyExcelBody(project, week)
+  );
+  return new Blob(['\uFEFF' + html], {
+    type: 'application/vnd.ms-excel;charset=utf-8;',
+  });
+}
+
+export function exportWeeklyExcel(project: Project, week: string) {
   downloadExcelWorkbook(
     `BaoCaoTuan_${project.id}_${week}.xls`,
     `Báo cáo tuần ${week}`,
-    body
+    buildWeeklyExcelBody(project, week)
   );
 }

@@ -94,8 +94,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'classic',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like

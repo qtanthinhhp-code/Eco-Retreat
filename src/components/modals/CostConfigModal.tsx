@@ -147,7 +147,7 @@ export const CostConfigModal: React.FC<CostConfigModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#eef3f0]"
+            className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
             aria-label="Đóng"
           >
             <X className="h-4 w-4" />
@@ -278,7 +278,7 @@ export const CostConfigModal: React.FC<CostConfigModalProps> = ({
             <button
               type="button"
               onClick={handleResetDefaults}
-              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#dfe7e2] bg-[#f9fbfa] px-3 py-2 text-xs font-semibold text-[#4d6154] hover:bg-[#eef3f0]"
+              className="btn-3d-cream inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Đặt lại đơn giá tham khảo</span>
@@ -288,7 +288,7 @@ export const CostConfigModal: React.FC<CostConfigModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[40px] cursor-pointer whitespace-nowrap rounded-lg border border-[#cfdcd3] bg-white px-4 py-2 text-xs font-semibold text-[#55665c] hover:bg-[#eef3f0]"
+                className="btn-3d-slate min-h-[40px] cursor-pointer whitespace-nowrap rounded-xl px-4 py-2 text-xs font-bold"
               >
                 Hủy
               </button>

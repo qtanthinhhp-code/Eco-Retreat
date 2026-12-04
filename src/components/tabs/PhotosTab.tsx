@@ -111,9 +111,9 @@ export const PhotosTab: React.FC<PhotosTabProps> = ({
           <button
             type="button"
             onClick={() => libraryInputRef.current?.click()}
-            className="btn-3d-white inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold"
+            className="btn-3d-teal inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold"
           >
-            <ImagePlus className="h-4 w-4 text-[#28572b]" />
+            <ImagePlus className="h-4 w-4" />
             <span>Chọn từ thư viện</span>
           </button>
 
@@ -122,7 +122,7 @@ export const PhotosTab: React.FC<PhotosTabProps> = ({
             onClick={handleAddEmptyFrame}
             className="btn-3d-white inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold"
           >
-            <Plus className="h-4 w-4 text-[#28572b]" />
+            <Plus className="h-4 w-4" />
             <span>Thêm khung ảnh</span>
           </button>
         </div>
@@ -170,7 +170,7 @@ export const PhotosTab: React.FC<PhotosTabProps> = ({
           <button
             type="button"
             onClick={handleAddEmptyFrame}
-            className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#28572b] bg-[#2f7d36] px-4 py-2 text-xs font-semibold text-white"
+            className="btn-3d-green mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
           >
             <Plus className="h-4 w-4" />
             <span>Tạo khung ảnh đầu tiên</span>
@@ -233,7 +233,7 @@ export const PhotosTab: React.FC<PhotosTabProps> = ({
                       setReplaceIdx(idx);
                       replaceInputRef.current?.click();
                     }}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#28572b] bg-[#2f7d36] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#28572b]"
+                    className="btn-3d-green inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold"
                   >
                     {imgData ? (
                       <>
@@ -252,7 +252,7 @@ export const PhotosTab: React.FC<PhotosTabProps> = ({
                     type="button"
                     disabled={!imgData}
                     onClick={() => handleRemoveImage(idx)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#cfdcd3] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#17211b] hover:bg-[#eef3f0] disabled:cursor-not-allowed disabled:opacity-45"
+                    className="btn-3d-slate inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Xóa ảnh</span>
@@ -263,14 +263,14 @@ export const PhotosTab: React.FC<PhotosTabProps> = ({
                       <button
                         type="button"
                         onClick={() => handleDeleteFrame(idx)}
-                        className="cursor-pointer rounded bg-[#dc2626] px-2 py-1 text-xs font-semibold text-white"
+                        className="btn-3d-red cursor-pointer rounded-md px-2 py-1 text-xs font-bold"
                       >
                         Xác nhận xóa
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteIdx(null)}
-                        className="cursor-pointer rounded border border-[#cfdcd3] bg-white px-2 py-1 text-xs font-semibold text-[#55665c]"
+                        className="btn-3d-slate cursor-pointer rounded-md px-2 py-1 text-xs font-bold"
                       >
                         Hủy
                       </button>
@@ -279,7 +279,7 @@ export const PhotosTab: React.FC<PhotosTabProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteIdx(idx)}
-                      className="ml-auto inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#cfdcd3] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#a62626] hover:bg-[#fdecec]"
+                      className="btn-3d-rose ml-auto inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold"
                     >
                       <X className="h-3.5 w-3.5" />
                       <span>Xóa khung</span>

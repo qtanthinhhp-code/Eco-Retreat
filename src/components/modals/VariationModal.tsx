@@ -128,7 +128,8 @@ export const VariationModal: React.FC<VariationModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#eef3f0]"
+              aria-label="Đóng phát sinh"
+              className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
             >
               <X className="h-4 w-4" />
             </button>
@@ -290,7 +291,7 @@ export const VariationModal: React.FC<VariationModalProps> = ({
                 type="button"
                 onClick={() => setFilter(f.id)}
                 className={`shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold ${
-                  filter === f.id ? 'btn-3d-green' : 'btn-3d-white text-[#17211b]'
+                  filter === f.id ? 'btn-3d-green' : 'btn-3d-white'
                 }`}
               >
                 {f.label}
@@ -484,7 +485,7 @@ export const VariationModal: React.FC<VariationModalProps> = ({
                             })
                           }
                           title="Đặt lại phát sinh về 0"
-                          className="cursor-pointer rounded p-1 text-[#55665c] hover:bg-[#eef3f0] hover:text-[#17211b]"
+                          className="btn-3d-cream cursor-pointer rounded-lg p-1.5"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
                         </button>

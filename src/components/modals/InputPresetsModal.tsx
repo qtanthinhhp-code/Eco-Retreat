@@ -236,7 +236,7 @@ export const InputPresetsModal: React.FC<InputPresetsModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Đóng chỉnh sửa đầu vào"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#eef3f0]"
+            className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
           >
             <X className="h-4 w-4" />
           </button>
@@ -248,8 +248,8 @@ export const InputPresetsModal: React.FC<InputPresetsModalProps> = ({
             <button
               type="button"
               onClick={() => setTab('crew')}
-              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-bold ${
-                tab === 'crew' ? 'btn-3d-amber' : 'btn-3d-white text-[#17211b]'
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold ${
+                tab === 'crew' ? 'btn-3d-amber' : 'btn-3d-white'
               }`}
             >
               <HardHat className="h-4 w-4" />
@@ -258,8 +258,8 @@ export const InputPresetsModal: React.FC<InputPresetsModalProps> = ({
             <button
               type="button"
               onClick={() => setTab('equipment')}
-              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-bold ${
-                tab === 'equipment' ? 'btn-3d-amber' : 'btn-3d-white text-[#17211b]'
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold ${
+                tab === 'equipment' ? 'btn-3d-amber' : 'btn-3d-white'
               }`}
             >
               <Wrench className="h-4 w-4" />
@@ -268,8 +268,8 @@ export const InputPresetsModal: React.FC<InputPresetsModalProps> = ({
             <button
               type="button"
               onClick={() => setTab('materials')}
-              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-bold ${
-                tab === 'materials' ? 'btn-3d-amber' : 'btn-3d-white text-[#17211b]'
+              className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold ${
+                tab === 'materials' ? 'btn-3d-amber' : 'btn-3d-white'
               }`}
             >
               <Package className="h-4 w-4" />
@@ -281,7 +281,7 @@ export const InputPresetsModal: React.FC<InputPresetsModalProps> = ({
             <button
               type="button"
               onClick={handleResetDefaults}
-              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfdcd3] bg-white px-2.5 text-xs font-semibold text-[#55665c] hover:bg-[#eef3f0]"
+              className="btn-3d-cream inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl px-3 text-xs font-bold"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Khôi phục mẫu</span>
@@ -330,7 +330,7 @@ export const InputPresetsModal: React.FC<InputPresetsModalProps> = ({
                   <button
                     type="button"
                     onClick={handleAddCommandMember}
-                    className="btn-3d-white inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg px-2.5 text-xs font-bold text-[#255d28]"
+                    className="btn-3d-teal inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-xl px-3 text-xs font-bold"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Thêm cán bộ BCH</span>
@@ -393,7 +393,7 @@ export const InputPresetsModal: React.FC<InputPresetsModalProps> = ({
                             setCommandStaff((prev) => prev.filter((row) => row.id !== member.id))
                           }
                           title="Xóa cán bộ Ban chỉ huy"
-                          className="flex h-[36px] w-[36px] cursor-pointer items-center justify-center rounded-lg border border-[#f5c2c2] bg-white text-[#a62626] hover:bg-[#fdecec]"
+                          className="btn-3d-rose flex h-[36px] w-[36px] cursor-pointer items-center justify-center rounded-xl"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -479,7 +479,7 @@ export const InputPresetsModal: React.FC<InputPresetsModalProps> = ({
                           type="button"
                           onClick={() => setCrews((prev) => prev.filter((row) => row.id !== c.id))}
                           title="Xóa tổ mẫu"
-                          className="flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-lg border border-[#f5c2c2] bg-white text-[#a62626] hover:bg-[#fdecec]"
+                          className="btn-3d-rose flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-xl"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -648,7 +648,7 @@ export const InputPresetsModal: React.FC<InputPresetsModalProps> = ({
                           setEquipment((prev) => prev.filter((row) => row.id !== eq.id))
                         }
                         title="Xóa máy mẫu"
-                        className="flex h-[36px] w-[36px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#f5c2c2] bg-white text-[#a62626] hover:bg-[#fdecec]"
+                        className="btn-3d-rose flex h-[36px] w-[36px] shrink-0 cursor-pointer items-center justify-center rounded-xl"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -792,7 +792,7 @@ export const InputPresetsModal: React.FC<InputPresetsModalProps> = ({
                           setMaterials((prev) => prev.filter((row) => row.id !== mat.id))
                         }
                         title="Xóa vật tư mẫu"
-                        className="flex h-[38px] w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#f5c2c2] bg-white text-[#a62626] hover:bg-[#fdecec]"
+                        className="btn-3d-rose flex h-[38px] w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-xl"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -809,14 +809,14 @@ export const InputPresetsModal: React.FC<InputPresetsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] cursor-pointer rounded-xl border border-[#cfdcd3] bg-[#f9fbfa] px-4 py-2 text-xs font-semibold text-[#17211b] hover:bg-[#eef3f0]"
+            className="btn-3d-slate min-h-[40px] cursor-pointer rounded-xl px-4 py-2 text-xs font-bold"
           >
             Hủy
           </button>
           <button
             type="button"
             onClick={() => handleSave(false)}
-            className="btn-3d-white inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-[#255d28]"
+            className="btn-3d-teal inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
           >
             <Check className="h-4 w-4" />
             <span>Lưu danh mục đầu vào</span>

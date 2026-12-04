@@ -142,16 +142,20 @@ export const QaTab: React.FC<QaTabProps> = ({
             </p>
           </div>
 
-          <div className="no-print flex overflow-hidden rounded-lg border border-[#cfdcd3]">
+          <div className="no-print flex flex-wrap gap-1.5">
             {(['all', 'Đạt', 'Không đạt', 'Đang chờ'] as const).map((st) => (
               <button
                 key={st}
                 type="button"
                 onClick={() => setFilter(st)}
-                className={`cursor-pointer px-2.5 py-1.5 text-xs font-semibold ${
+                className={`cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-bold ${
                   filter === st
-                    ? 'bg-[#28572b] text-white'
-                    : 'bg-white text-[#55665c] hover:bg-[#eef3f0]'
+                    ? st === 'Không đạt'
+                      ? 'btn-3d-red'
+                      : st === 'Đang chờ'
+                        ? 'btn-3d-amber'
+                        : 'btn-3d-green'
+                    : 'btn-3d-white'
                 }`}
               >
                 {st === 'all' ? 'Tất cả' : st}
@@ -222,7 +226,7 @@ export const QaTab: React.FC<QaTabProps> = ({
                           type="button"
                           onClick={() => handleDelete(idx)}
                           title="Xóa bản ghi"
-                          className="cursor-pointer rounded p-1 text-[#55665c] hover:bg-[#fdecec] hover:text-[#a62626]"
+                          className="btn-3d-rose cursor-pointer rounded-md p-1.5"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

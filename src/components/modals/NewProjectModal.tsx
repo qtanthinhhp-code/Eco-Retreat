@@ -92,7 +92,8 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#55665c] hover:bg-[#eef3f0]"
+            aria-label="Đóng tạo dự án"
+            className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
           >
             <X className="h-4 w-4" />
           </button>
@@ -148,10 +149,8 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
                   key={opt.id}
                   type="button"
                   onClick={() => setTemplate(opt.id)}
-                  className={`cursor-pointer rounded-lg border px-3 py-2 text-xs font-semibold transition ${
-                    template === opt.id
-                      ? 'border-[#28572b] bg-[#e7f5ea] text-[#1f6e33]'
-                      : 'border-[#dfe7e2] bg-[#f9fbfa] text-[#55665c] hover:bg-[#eef3f0]'
+                  className={`cursor-pointer rounded-xl px-3 py-2 text-xs font-bold ${
+                    template === opt.id ? 'btn-3d-green' : 'btn-3d-white'
                   }`}
                 >
                   {opt.label}
@@ -203,9 +202,9 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
             <button
               type="button"
               onClick={() => setShowMeta((v) => !v)}
-              className="flex w-full cursor-pointer items-center justify-between text-xs font-semibold text-[#28572b]"
+              className="btn-3d-teal flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2 text-xs font-bold"
             >
-              <span>Thông tin hợp đồng & pháp lý (tùy chọn)</span>
+              <span>Thông tin hợp đồng &amp; pháp lý (tùy chọn)</span>
               <span>{showMeta ? 'Thu gọn' : 'Mở rộng'}</span>
             </button>
             {showMeta && (
@@ -260,7 +259,7 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="btn-3d-white cursor-pointer rounded-xl px-4 py-2 text-sm font-bold"
+              className="btn-3d-slate cursor-pointer rounded-xl px-4 py-2 text-sm font-bold"
             >
               Hủy
             </button>

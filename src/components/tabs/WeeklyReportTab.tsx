@@ -184,9 +184,9 @@ export const WeeklyReportTab: React.FC<WeeklyReportTabProps> = ({
             <button
               type="button"
               onClick={onExportWeeklyExcel}
-              className="btn-3d-white inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold text-[#255d28] sm:min-h-0 sm:rounded-lg"
+              className="btn-3d-teal inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold sm:min-h-0 sm:rounded-lg"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-[#2f7d36]" />
+              <FileSpreadsheet className="h-3.5 w-3.5" />
               <span>Xuất Excel tuần</span>
             </button>
 
@@ -404,7 +404,7 @@ export const WeeklyReportTab: React.FC<WeeklyReportTabProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenDailyDate(d.dateStr)}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#cfdcd3] bg-white px-2.5 py-1 text-[11px] font-bold text-[#255d28] hover:bg-[#eef3f0]"
+                        className="btn-3d-cream inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold"
                       >
                         <ClipboardEdit className="h-3 w-3" />
                         <span>Mở ngày</span>
@@ -570,7 +570,7 @@ export const WeeklyReportTab: React.FC<WeeklyReportTabProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenDailyDate(summary.startStr)}
-                className="btn-3d-white no-print inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-bold text-[#255d28]"
+                className="btn-3d-cream no-print inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-bold"
               >
                 <ClipboardEdit className="h-3.5 w-3.5" />
                 <span>Nhập vật tư ngày</span>
@@ -715,7 +715,8 @@ export const WeeklyReportTab: React.FC<WeeklyReportTabProps> = ({
                             onClick={() =>
                               onChangeMaterials(bundle.materials.filter((_, i) => i !== idx))
                             }
-                            className="cursor-pointer rounded p-1 text-[#55665c] hover:text-[#a62626]"
+                            title="Xóa dòng"
+                            className="btn-3d-rose cursor-pointer rounded-md p-1"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -759,17 +760,17 @@ export const WeeklyReportTab: React.FC<WeeklyReportTabProps> = ({
               <button
                 type="button"
                 onClick={onExportCsv}
-                className="btn-3d-white inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold"
+                className="btn-3d-teal inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-bold"
               >
-                <FileDown className="h-3.5 w-3.5 text-[#255d28]" />
+                <FileDown className="h-3.5 w-3.5" />
                 <span>CSV BOQ</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenBoqTab}
-                className="btn-3d-white inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold text-[#255d28]"
+                className="btn-3d-white inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold"
               >
-                <ClipboardList className="h-3.5 w-3.5 text-[#2f7d36]" />
+                <ClipboardList className="h-3.5 w-3.5" />
                 <span>Mở bảng BOQ đầy đủ</span>
               </button>
             </div>

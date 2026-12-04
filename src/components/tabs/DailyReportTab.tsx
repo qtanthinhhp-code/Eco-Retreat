@@ -61,12 +61,17 @@ import {
   DailySmartImportModal,
   type SmartApplyPayload,
 } from '../modals/DailySmartImportModal';
+import type { DrivePickedAttachment } from '../modals/GoogleDriveModal';
 
 interface DailyReportTabProps {
   project: Project;
   week: string;
   initialDate?: string | null;
   initialBoqRowR?: number | null;
+  externalOpenSmartTrigger?: number;
+  pendingDriveAttachment?: DrivePickedAttachment | null;
+  onConsumeDriveAttachment?: () => void;
+  onOpenDrivePickerForDaily?: () => void;
   onDateChange?: (date: string) => void;
   onSaveDailyLog: (date: string, log: DailyLogSheet) => void;
   onUpdateProjectPresets: (
@@ -99,6 +104,10 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
   week,
   initialDate,
   initialBoqRowR,
+  externalOpenSmartTrigger = 0,
+  pendingDriveAttachment = null,
+  onConsumeDriveAttachment,
+  onOpenDrivePickerForDaily,
   onDateChange,
   onSaveDailyLog,
   onUpdateProjectPresets,
@@ -128,6 +137,12 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
     'crew' | 'equipment' | 'materials' | null
   >(null);
   const [smartImportOpen, setSmartImportOpen] = useState(false);
+
+  useEffect(() => {
+    if (externalOpenSmartTrigger > 0) {
+      setSmartImportOpen(true);
+    }
+  }, [externalOpenSmartTrigger]);
 
   const [date, setDate] = useState<string>(() => {
     if (initialDate) return initialDate;
@@ -618,18 +633,18 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
             <button
               type="button"
               onClick={handleCopyPreviousDay}
-              className="btn-3d-white inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold sm:min-h-0 sm:rounded-lg"
+              className="btn-3d-cream inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold sm:min-h-0 sm:rounded-lg"
             >
-              <Copy className="h-3.5 w-3.5 text-[#286429]" />
+              <Copy className="h-3.5 w-3.5" />
               <span className="sm:hidden">Chép hôm qua</span>
               <span className="hidden sm:inline">Chép nhân công &amp; máy hôm qua</span>
             </button>
             <button
               type="button"
               onClick={() => onExportDailyExcel(date)}
-              className="btn-3d-white inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold text-[#255d28] sm:min-h-0 sm:flex-none sm:rounded-lg"
+              className="btn-3d-teal inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold sm:min-h-0 sm:flex-none sm:rounded-lg"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-[#2f7d36]" />
+              <FileSpreadsheet className="h-3.5 w-3.5" />
               <span>Xuất Excel ngày</span>
             </button>
             <button
@@ -674,7 +689,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
             <button
               type="button"
               onClick={() => setDate(todayStr())}
-              className="btn-3d-white min-h-[40px] cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold text-[#255d28] md:min-h-0 md:rounded-lg md:px-2.5"
+              className="btn-3d-cream min-h-[40px] cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold md:min-h-0 md:rounded-lg md:px-2.5"
             >
               Hôm nay
             </button>
@@ -871,7 +886,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
             <button
               type="button"
               onClick={() => setPresetsModalTab('crew')}
-              className="btn-3d-white inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-[#28572b] md:min-h-0 md:rounded-lg"
+              className="btn-3d-cream inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold md:min-h-0 md:rounded-lg"
             >
               <Settings2 className="h-3.5 w-3.5" />
               <span>Chỉnh sửa đầu vào</span>
@@ -879,7 +894,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
             <button
               type="button"
               onClick={handleAddCrew}
-              className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#cfdcd3] bg-white px-3 py-1.5 text-xs font-semibold text-[#28572b] hover:bg-[#eef3f0] md:min-h-0 md:rounded-lg"
+              className="btn-3d-teal inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold md:min-h-0 md:rounded-lg"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Tự nhập</span>
@@ -900,14 +915,14 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
               <button
                 type="button"
                 onClick={handleApplyDefaultCommandStaff}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg border border-[#cfdcd3] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#28572b] hover:bg-[#eef3f0]"
+                className="btn-3d-cream inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold"
               >
                 <span>Nạp từ đầu vào</span>
               </button>
               <button
                 type="button"
                 onClick={handleAddCommandMember}
-                className="btn-3d-white inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#255d28]"
+                className="btn-3d-white inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Thêm cán bộ BCH</span>
@@ -963,7 +978,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                           }))
                         }
                         title="Xóa cán bộ"
-                        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#f5c2c2] bg-white text-[#a62626]"
+                        className="btn-3d-rose flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -1049,7 +1064,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                               }))
                             }
                             title="Xóa cán bộ Ban chỉ huy"
-                            className="cursor-pointer rounded p-1.5 text-[#55665c] hover:bg-[#fdecec] hover:text-[#a62626]"
+                            className="btn-3d-rose cursor-pointer rounded-md p-1.5"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1097,7 +1112,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                       }))
                     }
                     title="Xóa tổ nhân công"
-                    className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#f5c2c2] bg-white text-[#a62626]"
+                    className="btn-3d-rose flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -1109,7 +1124,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                   <label className="mb-1 block text-[11px] font-semibold text-[#55665c]">
                     Kế hoạch (người)
                   </label>
-                  <div className="flex items-center overflow-hidden rounded-xl border border-[#cfdcd3] bg-white">
+                  <div className="flex items-center overflow-hidden rounded-xl border border-[#889eb0] bg-white">
                     <button
                       type="button"
                       onClick={() =>
@@ -1121,7 +1136,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                         }))
                       }
                       aria-label="Giảm kế hoạch"
-                      className="flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center bg-[#f4f6f5] text-[#17211b] active:bg-[#dfe7e2]"
+                      className="btn-3d-slate flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center rounded-none border-0 border-r"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
@@ -1138,7 +1153,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                           ),
                         }))
                       }
-                      className="h-11 min-w-0 flex-1 border-x border-[#eef3f0] bg-white px-1 text-center font-mono text-base font-bold tabular-nums outline-none"
+                      className="h-11 min-w-0 flex-1 bg-white px-1 text-center font-mono text-base font-bold tabular-nums outline-none"
                     />
                     <button
                       type="button"
@@ -1151,7 +1166,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                         }))
                       }
                       aria-label="Tăng kế hoạch"
-                      className="flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center bg-[#f4f6f5] text-[#17211b] active:bg-[#dfe7e2]"
+                      className="btn-3d-slate flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center rounded-none border-0 border-l"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -1162,7 +1177,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                   <label className="mb-1 block text-[11px] font-semibold text-[#28572b]">
                     Thực tế (người)
                   </label>
-                  <div className="flex items-center overflow-hidden rounded-xl border border-[#3b7a3e]/60 bg-white">
+                  <div className="flex items-center overflow-hidden rounded-xl border border-[#538a67] bg-white">
                     <button
                       type="button"
                       onClick={() =>
@@ -1174,7 +1189,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                         }))
                       }
                       aria-label="Giảm thực tế"
-                      className="flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center bg-[#eef5ef] text-[#28572b] active:bg-[#d7eadb]"
+                      className="btn-3d-white flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center rounded-none border-0 border-r"
                     >
                       <Minus className="h-4 w-4" />
                     </button>
@@ -1191,7 +1206,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                           ),
                         }))
                       }
-                      className="h-11 min-w-0 flex-1 border-x border-[#eef3f0] bg-white px-1 text-center font-mono text-base font-bold tabular-nums text-[#28572b] outline-none"
+                      className="h-11 min-w-0 flex-1 bg-white px-1 text-center font-mono text-base font-bold tabular-nums text-[#28572b] outline-none"
                     />
                     <button
                       type="button"
@@ -1204,7 +1219,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                         }))
                       }
                       aria-label="Tăng thực tế"
-                      className="flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center bg-[#eef5ef] text-[#28572b] active:bg-[#d7eadb]"
+                      className="btn-3d-white flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center rounded-none border-0 border-l"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
@@ -1322,7 +1337,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                           }))
                         }
                         title="Xóa tổ nhân công"
-                        className="cursor-pointer rounded p-1.5 text-[#55665c] hover:bg-[#fdecec] hover:text-[#a62626]"
+                        className="btn-3d-rose cursor-pointer rounded-md p-1.5"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1406,7 +1421,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
             <button
               type="button"
               onClick={() => setPresetsModalTab('equipment')}
-              className="btn-3d-white inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-[#28572b] md:min-h-0 md:rounded-lg"
+              className="btn-3d-cream inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold md:min-h-0 md:rounded-lg"
             >
               <Settings2 className="h-3.5 w-3.5" />
               <span>Chỉnh sửa đầu vào</span>
@@ -1414,7 +1429,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
             <button
               type="button"
               onClick={handleAddCustomMachine}
-              className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#cfdcd3] bg-white px-3 py-1.5 text-xs font-semibold text-[#28572b] hover:bg-[#eef3f0] md:min-h-0 md:rounded-lg"
+              className="btn-3d-teal inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold md:min-h-0 md:rounded-lg"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Tự nhập</span>
@@ -1463,7 +1478,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                         }))
                       }
                       title="Xóa máy"
-                      className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#f5c2c2] bg-white text-[#a62626]"
+                      className="btn-3d-rose flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -1838,7 +1853,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                             }))
                           }
                           title="Xóa máy"
-                          className="cursor-pointer rounded p-1.5 text-[#55665c] hover:bg-[#fdecec] hover:text-[#a62626]"
+                          className="btn-3d-rose cursor-pointer rounded-md p-1.5"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -1903,7 +1918,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
             <button
               type="button"
               onClick={() => setPresetsModalTab('materials')}
-              className="btn-3d-white inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-[#28572b] md:min-h-0 md:rounded-lg"
+              className="btn-3d-cream inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold md:min-h-0 md:rounded-lg"
             >
               <Settings2 className="h-3.5 w-3.5" />
               <span>Chỉnh sửa đầu vào</span>
@@ -1911,7 +1926,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
             <button
               type="button"
               onClick={handleAddCustomMaterial}
-              className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[#cfdcd3] bg-white px-3 py-1.5 text-xs font-semibold text-[#28572b] hover:bg-[#eef3f0] md:min-h-0 md:rounded-lg"
+              className="btn-3d-teal inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold md:min-h-0 md:rounded-lg"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Tự nhập</span>
@@ -1970,7 +1985,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                       }))
                     }
                     title="Xóa vật tư"
-                    className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#f5c2c2] bg-white text-[#a62626]"
+                    className="btn-3d-rose flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -2200,7 +2215,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                           }))
                         }
                         title="Xóa vật tư"
-                        className="cursor-pointer rounded p-1.5 text-[#55665c] hover:bg-[#fdecec] hover:text-[#a62626]"
+                        className="btn-3d-rose cursor-pointer rounded-md p-1.5"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -2299,14 +2314,14 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                                 });
                                 setEditingEntryId(null);
                               }}
-                              className="cursor-pointer rounded bg-[#2f7d36] p-1 text-white"
+                              className="btn-3d-green cursor-pointer rounded-md p-1"
                             >
                               <Check className="h-3.5 w-3.5" />
                             </button>
                             <button
                               type="button"
                               onClick={() => setEditingEntryId(null)}
-                              className="cursor-pointer rounded border border-[#cfdcd3] bg-white p-1 text-[#55665c]"
+                              className="btn-3d-slate cursor-pointer rounded-md p-1"
                             >
                               <X className="h-3.5 w-3.5" />
                             </button>
@@ -2320,7 +2335,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                                 setEditEntryTitle(entry.title);
                               }}
                               title="Sửa mô tả"
-                              className="cursor-pointer rounded p-1 text-[#55665c] hover:bg-[#eef3f0] hover:text-[#28572b]"
+                              className="btn-3d-teal cursor-pointer rounded-md p-1"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -2328,7 +2343,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                               type="button"
                               onClick={() => onDeleteEntry(entry.id)}
                               title="Xóa phiếu"
-                              className="cursor-pointer rounded p-1 text-[#55665c] hover:bg-[#fdecec] hover:text-[#a62626]"
+                              className="btn-3d-rose cursor-pointer rounded-md p-1"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -2354,14 +2369,12 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                   các báo cáo ngày đến {fmtDateVn(date)} ngay khi nhập liệu.
                 </p>
               </div>
-              <div className="no-print inline-flex rounded-lg border border-[#cfdcd3] bg-[#f4f8f5] p-0.5 text-[11px] font-semibold">
+              <div className="no-print inline-flex gap-1.5 text-[11px] font-bold">
                 <button
                   type="button"
                   onClick={() => setBoqSectionScope('today')}
-                  className={`cursor-pointer rounded-md px-2 py-1 transition ${
-                    boqSectionScope === 'today'
-                      ? 'bg-white font-bold text-[#255d28] shadow-xs'
-                      : 'text-[#55665c] hover:text-[#17211b]'
+                  className={`cursor-pointer rounded-lg px-2.5 py-1 ${
+                    boqSectionScope === 'today' ? 'btn-3d-green' : 'btn-3d-white'
                   }`}
                 >
                   Trong ngày ({dailyBoqSummary.length})
@@ -2369,10 +2382,8 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                 <button
                   type="button"
                   onClick={() => setBoqSectionScope('period')}
-                  className={`cursor-pointer rounded-md px-2 py-1 transition ${
-                    boqSectionScope === 'period'
-                      ? 'bg-white font-bold text-[#117ba4] shadow-xs'
-                      : 'text-[#55665c] hover:text-[#17211b]'
+                  className={`cursor-pointer rounded-lg px-2.5 py-1 ${
+                    boqSectionScope === 'period' ? 'btn-3d-blue' : 'btn-3d-teal'
                   }`}
                 >
                   Cả kỳ ({periodBoqSummary.length})
@@ -2529,7 +2540,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                       }))
                     }
                     title="Xóa mục nghiệm thu"
-                    className="no-print flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#f5c2c2] bg-white text-[#a62626]"
+                    className="btn-3d-rose no-print flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -2637,9 +2648,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                   type="button"
                   onClick={() => handleForwardAcceptanceToWeekly(ac)}
                   className={`no-print flex min-h-[40px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-bold ${
-                    ac.syncedToWeeklyQa
-                      ? 'border border-[#b7dec1] bg-[#e7f5ea] text-[#1f6e33]'
-                      : 'btn-3d-white text-[#255d28]'
+                    ac.syncedToWeeklyQa ? 'btn-3d-teal' : 'btn-3d-white'
                   }`}
                 >
                   <Send className="h-3.5 w-3.5" />
@@ -2811,10 +2820,8 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                           type="button"
                           onClick={() => handleForwardAcceptanceToWeekly(ac)}
                           title="Đưa vào bảng Nghiệm thu tuần"
-                          className={`inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[11px] font-bold ${
-                            ac.syncedToWeeklyQa
-                              ? 'border border-[#b7dec1] bg-[#e7f5ea] text-[#1f6e33]'
-                              : 'border border-[#cfdcd3] bg-white text-[#255d28] hover:bg-[#eef3f0]'
+                          className={`inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold ${
+                            ac.syncedToWeeklyQa ? 'btn-3d-teal' : 'btn-3d-white'
                           }`}
                         >
                           <Send className="h-3 w-3" />
@@ -2831,7 +2838,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
                             }))
                           }
                           title="Xóa"
-                          className="cursor-pointer rounded p-1 text-[#55665c] hover:bg-[#fdecec] hover:text-[#a62626]"
+                          className="btn-3d-rose cursor-pointer rounded-md p-1.5"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -2865,7 +2872,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
           <button
             type="button"
             onClick={() => setShowPhotoSection((v) => !v)}
-            className="btn-3d-white no-print cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-[#255d28]"
+            className="btn-3d-slate no-print cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold"
           >
             {showPhotoSection ? 'Thu gọn mục ảnh' : 'Mở mục nhập ảnh'}
           </button>
@@ -3017,6 +3024,9 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
         crewPresets={crewPresets}
         equipmentPresets={equipmentPresets}
         materialPresets={materialPresets}
+        externalAttachment={pendingDriveAttachment}
+        onConsumeExternalAttachment={onConsumeDriveAttachment}
+        onOpenDrivePicker={onOpenDrivePickerForDaily}
         onToast={onToast}
         onClose={() => setSmartImportOpen(false)}
         onApply={(payload: SmartApplyPayload) => {

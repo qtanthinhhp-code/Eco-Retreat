@@ -99,9 +99,9 @@ export const LaborTab: React.FC<LaborTabProps> = ({
           <button
             type="button"
             onClick={handleSetSunnyWeek}
-            className="btn-3d-white inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
+            className="btn-3d-cream inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
           >
-            <Sun className="h-3.5 w-3.5 text-[#d97706]" />
+            <Sun className="h-3.5 w-3.5" />
             <span>Tuần nắng ráo</span>
           </button>
           <button
@@ -185,7 +185,7 @@ export const LaborTab: React.FC<LaborTabProps> = ({
                     type="button"
                     onClick={() => handleRemoveRow(idx)}
                     title="Xóa dòng"
-                    className="cursor-pointer rounded p-1 text-[#55665c] hover:bg-[#fdecec] hover:text-[#a62626]"
+                    className="btn-3d-rose cursor-pointer rounded-md p-1.5"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

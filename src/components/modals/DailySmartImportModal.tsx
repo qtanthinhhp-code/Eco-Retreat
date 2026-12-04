@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -6,6 +6,7 @@ import {
   Check,
   ClipboardPaste,
   FileText,
+  HardDrive,
   ImagePlus,
   Loader2,
   Sparkles,
@@ -13,6 +14,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import type { DrivePickedAttachment } from './GoogleDriveModal';
 import type {
   AiParsedBoqWork,
   AiParsedDailyReport,
@@ -69,6 +71,9 @@ interface DailySmartImportModalProps {
   crewPresets: LaborCrewPreset[];
   equipmentPresets: EquipmentPreset[];
   materialPresets: MaterialPreset[];
+  externalAttachment?: DrivePickedAttachment | null;
+  onConsumeExternalAttachment?: () => void;
+  onOpenDrivePicker?: () => void;
   onApply: (payload: SmartApplyPayload) => void;
   onClose: () => void;
   onToast: (msg: string) => void;
@@ -105,6 +110,9 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
   crewPresets,
   equipmentPresets,
   materialPresets,
+  externalAttachment = null,
+  onConsumeExternalAttachment,
+  onOpenDrivePicker,
   onApply,
   onClose,
   onToast,
@@ -146,6 +154,27 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
       ),
     [attachments]
   );
+
+  useEffect(() => {
+    if (!open || !externalAttachment) return;
+    setParsed(null);
+    setErrorMsg(null);
+    setAttachments((prev) => {
+      if (prev.length >= 5) return prev;
+      return [
+        ...prev,
+        {
+          id: `att_drv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name: externalAttachment.name,
+          mimeType: externalAttachment.mimeType,
+          sizeBytes: externalAttachment.sizeBytes,
+          base64Data: externalAttachment.base64Data,
+          previewDataUrl: externalAttachment.previewDataUrl,
+        },
+      ];
+    });
+    onConsumeExternalAttachment?.();
+  }, [open, externalAttachment, onConsumeExternalAttachment]);
 
   if (!open) return null;
 
@@ -410,7 +439,7 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
           <button
             type="button"
             onClick={resetAndClose}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#eef3f0]"
+            className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
             aria-label="Đóng"
           >
             <X className="h-4 w-4" />
@@ -435,7 +464,7 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
                 <button
                   type="button"
                   onClick={handlePasteClipboard}
-                  className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#cfdcd3] bg-white px-2.5 py-1 text-xs font-semibold text-[#095c7d] hover:bg-[#f0f7fa]"
+                  className="btn-3d-teal inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1 text-xs font-bold"
                 >
                   <ClipboardPaste className="h-3.5 w-3.5" />
                   <span>Dán từ Clipboard</span>
@@ -472,11 +501,21 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="btn-3d-white inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold text-[#17211b]"
+                  className="btn-3d-white inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold"
                 >
-                  <Upload className="h-4 w-4 text-[#095c7d]" />
+                  <Upload className="h-4 w-4" />
                   <span>Chọn Ảnh / File PDF từ máy</span>
                 </button>
+                {onOpenDrivePicker && (
+                  <button
+                    type="button"
+                    onClick={onOpenDrivePicker}
+                    className="btn-3d-teal inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold"
+                  >
+                    <HardDrive className="h-4 w-4" />
+                    <span>Chọn từ Google Drive</span>
+                  </button>
+                )}
               </div>
 
               <input
@@ -540,7 +579,7 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
                         onClick={() =>
                           setAttachments((prev) => prev.filter((x) => x.id !== att.id))
                         }
-                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#a62626] hover:bg-[#fdecec]"
+                        className="btn-3d-rose flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg"
                         aria-label="Xóa tệp"
                       >
                         <X className="h-4 w-4" />
@@ -559,7 +598,7 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
                 <button
                   type="button"
                   onClick={resetAndClose}
-                  className="min-h-[40px] cursor-pointer whitespace-nowrap rounded-xl border border-[#cfdcd3] bg-white px-4 py-2 text-xs font-semibold text-[#55665c] hover:bg-[#eef3f0]"
+                  className="btn-3d-slate min-h-[40px] cursor-pointer whitespace-nowrap rounded-xl px-4 py-2 text-xs font-bold"
                 >
                   Đóng
                 </button>
@@ -620,10 +659,8 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setApplyMode('replace')}
-                    className={`flex-1 cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-bold ${
-                      applyMode === 'replace'
-                        ? 'border-[#255d28] bg-[#e7f5ea] text-[#255d28]'
-                        : 'border-[#cfdcd3] bg-white text-[#55665c]'
+                    className={`flex-1 cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-bold ${
+                      applyMode === 'replace' ? 'btn-3d-green' : 'btn-3d-slate'
                     }`}
                   >
                     Đúng theo AI (Bỏ mặc định)
@@ -631,10 +668,8 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setApplyMode('append')}
-                    className={`flex-1 cursor-pointer rounded-lg border px-2.5 py-1.5 text-xs font-bold ${
-                      applyMode === 'append'
-                        ? 'border-[#095c7d] bg-[#f0f7fa] text-[#095c7d]'
-                        : 'border-[#cfdcd3] bg-white text-[#55665c]'
+                    className={`flex-1 cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-bold ${
+                      applyMode === 'append' ? 'btn-3d-blue' : 'btn-3d-slate'
                     }`}
                   >
                     Cộng thêm vào dòng cũ
@@ -771,7 +806,7 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
                             onClick={() =>
                               setEditedCrews((prev) => prev.filter((_, i) => i !== idx))
                             }
-                            className="cursor-pointer rounded p-1 text-[#a62626] hover:bg-[#fdecec]"
+                            className="btn-3d-rose cursor-pointer rounded-lg p-1.5"
                             aria-label="Xóa tổ"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -872,7 +907,7 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
                             onClick={() =>
                               setEditedEquipment((prev) => prev.filter((_, i) => i !== idx))
                             }
-                            className="cursor-pointer rounded p-1 text-[#a62626] hover:bg-[#fdecec]"
+                            className="btn-3d-rose cursor-pointer rounded-lg p-1.5"
                             aria-label="Xóa máy"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -956,7 +991,7 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
                             onClick={() =>
                               setEditedMaterials((prev) => prev.filter((_, i) => i !== idx))
                             }
-                            className="cursor-pointer rounded p-1 text-[#a62626] hover:bg-[#fdecec]"
+                            className="btn-3d-rose cursor-pointer rounded-lg p-1.5"
                             aria-label="Xóa vật tư"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -1126,7 +1161,7 @@ export const DailySmartImportModal: React.FC<DailySmartImportModalProps> = ({
               <button
                 type="button"
                 onClick={() => setParsed(null)}
-                className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#cfdcd3] bg-white px-3.5 py-2 text-xs font-semibold text-[#4d6154] hover:bg-[#eef3f0]"
+                className="btn-3d-slate inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Quay lại chỉnh sửa đầu vào</span>

@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   LayoutGrid,
   Download,
+  HardDrive,
   History,
   Printer,
   X,
@@ -22,6 +23,7 @@ interface TabNavProps {
   showInstallOption?: boolean;
   onOpenInstall?: () => void;
   onOpenPrintExport?: () => void;
+  onOpenGoogleDrive?: () => void;
   onOpenRestore?: () => void;
   onOpenGuide?: (section?: 'guide' | 'install') => void;
   counts: {
@@ -95,6 +97,7 @@ export const TabNav: React.FC<TabNavProps> = ({
   showInstallOption,
   onOpenInstall,
   onOpenPrintExport,
+  onOpenGoogleDrive,
   onOpenRestore,
   onOpenGuide,
   counts,
@@ -206,7 +209,7 @@ export const TabNav: React.FC<TabNavProps> = ({
               <button
                 type="button"
                 onClick={() => setMoreOpen(false)}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[#55665c]"
+                className="btn-3d-slate flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -255,6 +258,20 @@ export const TabNav: React.FC<TabNavProps> = ({
                 </button>
               )}
 
+              {onOpenGoogleDrive && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    onOpenGoogleDrive();
+                  }}
+                  className="btn-3d-teal flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"
+                >
+                  <HardDrive className="h-4 w-4" />
+                  <span>Google Drive — Lưu &amp; Mở hồ sơ</span>
+                </button>
+              )}
+
               {onOpenRestore && (
                 <button
                   type="button"
@@ -262,9 +279,9 @@ export const TabNav: React.FC<TabNavProps> = ({
                     setMoreOpen(false);
                     onOpenRestore();
                   }}
-                  className="btn-3d-white flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#255d28]"
+                  className="btn-3d-cream flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"
                 >
-                  <History className="h-4 w-4 text-[#b46c0a]" />
+                  <History className="h-4 w-4" />
                   <span>Khôi phục dữ liệu theo mốc thời gian</span>
                 </button>
               )}
@@ -276,7 +293,7 @@ export const TabNav: React.FC<TabNavProps> = ({
                     setMoreOpen(false);
                     onOpenGuide('guide');
                   }}
-                  className="btn-3d-white flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#255d28]"
+                  className="btn-3d-white flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"
                 >
                   <BookOpen className="h-4 w-4" />
                   <span>Hướng dẫn sử dụng &amp; Cài đặt mọi thiết bị</span>
@@ -290,7 +307,7 @@ export const TabNav: React.FC<TabNavProps> = ({
                     setMoreOpen(false);
                     onOpenInstall();
                   }}
-                  className="btn-3d-white flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-[#255d28]"
+                  className="btn-3d-violet flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"
                 >
                   <Download className="h-4 w-4" />
                   <span>Cài App lên thiết bị này</span>

@@ -96,7 +96,8 @@ export const WeeklyReportModal: React.FC<WeeklyReportModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-lg p-1.5 text-[#55665c] hover:bg-[#eef3f0]"
+            aria-label="Đóng báo cáo tuần"
+            className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
           >
             <X className="h-4 w-4" />
           </button>
@@ -350,22 +351,22 @@ export const WeeklyReportModal: React.FC<WeeklyReportModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="btn-3d-white min-h-[42px] cursor-pointer rounded-xl px-4 py-2 text-sm font-semibold sm:min-h-0 sm:rounded-lg"
+            className="btn-3d-slate min-h-[42px] cursor-pointer rounded-xl px-4 py-2 text-sm font-bold sm:min-h-0"
           >
             Đóng
           </button>
           <button
             type="button"
             onClick={onExportCsv}
-            className="btn-3d-white inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold sm:min-h-0 sm:rounded-lg"
+            className="btn-3d-cream inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold sm:min-h-0"
           >
-            <FileDown className="h-4 w-4 text-[#28572b]" />
+            <FileDown className="h-4 w-4" />
             <span>Xuất CSV BOQ</span>
           </button>
           <button
             type="button"
             onClick={onExportWeeklyExcel}
-            className="btn-3d-amber inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold sm:min-h-0 sm:rounded-lg"
+            className="btn-3d-teal inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold sm:min-h-0"
           >
             <FileSpreadsheet className="h-4 w-4" />
             <span>Xuất Excel tuần (.xls)</span>

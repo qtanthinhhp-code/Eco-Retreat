@@ -209,6 +209,10 @@ Bấm **In PDF / WiFi · Excel** trên thanh đầu trang (hoặc **Mục khác 
   - **Trên Android & Máy tính (Windows/macOS):** Chọn máy in WiFi nội bộ để in trực tiếp, hoặc chọn **Lưu dưới dạng PDF (Save as PDF)** để gửi qua Zalo/Email.
 - **Xuất Excel ngày (`.xls`) / Xuất Excel tuần (`.xls`):** Tải bảng biểu chuẩn về máy để văn phòng chỉnh sửa hoặc tổng hợp thanh toán (bao gồm cả danh sách Ban chỉ huy công trường trong ngày).
 - **Xuất CSV BOQ:** Tải dữ liệu khối lượng BOQ dạng bảng tính.
+- **Google Drive — Lưu & Mở hồ sơ công trình:**
+  - Bấm nút **Google Drive** trên thanh công cụ (hoặc trong hộp thoại **In PDF / WiFi · Excel** và **Mục khác** trên điện thoại) để kết nối tài khoản Google.
+  - Lưu trực tiếp **Báo cáo ngày (`.xls`)**, **Báo cáo tuần (`.xls`)**, **Bảng BOQ (`.csv`)**, **Sao lưu Dự án (`.json`)** hoặc tệp bất kỳ lên thư mục `Ha Xanh House - Ho So Cong Trinh` trên Drive.
+  - Duyệt tệp trên Drive để mở trực tiếp file Excel/PDF tiến độ vào **AI Cập nhật BOQ**, ảnh/PDF sổ tay vào **AI Báo cáo ngày**, hoặc khôi phục từ bản sao lưu `.json` (mọi thao tác ghi, đổi tên, xóa trên Drive đều hiển thị hộp thoại xác nhận rõ ràng).
 
 ---
 

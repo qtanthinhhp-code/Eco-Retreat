@@ -5,6 +5,7 @@ import {
   CloudOff,
   Download,
   FolderPlus,
+  HardDrive,
   History,
   Printer,
   RefreshCw,
@@ -34,6 +35,7 @@ interface HeaderBarProps {
   onSelectWeek: (week: string) => void;
   onOpenNewProject: () => void;
   onOpenPrintExport: () => void;
+  onOpenGoogleDrive: () => void;
   onOpenGuide: (section?: 'guide' | 'install') => void;
 }
 
@@ -55,6 +57,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   onSelectWeek,
   onOpenNewProject,
   onOpenPrintExport,
+  onOpenGoogleDrive,
   onOpenGuide,
 }) => {
   const weekOptions = buildWeekOptions();
@@ -109,9 +112,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               type="button"
               onClick={() => setMobileSheetOpen(true)}
               aria-label="Chọn dự án, tuần & lịch sử"
-              className="btn-3d-white inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold"
+              className="btn-3d-slate inline-flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-2.5 text-xs font-bold"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#286429]" />
+              <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Dự án</span>
             </button>
           </div>
@@ -135,7 +138,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             <button
               type="button"
               onClick={onOpenNewProject}
-              className="btn-3d-white inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-[#255d28]"
+              className="btn-3d-white inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-bold"
             >
               <FolderPlus className="h-4 w-4" />
               <span>Tạo mới</span>
@@ -178,8 +181,17 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
             <button
               type="button"
+              onClick={onOpenGoogleDrive}
+              className="btn-3d-teal inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-bold"
+            >
+              <HardDrive className="h-4 w-4" />
+              <span>Google Drive</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => onOpenGuide('guide')}
-              className="btn-3d-white inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-[#255d28]"
+              className="btn-3d-cream inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-bold"
             >
               <BookOpen className="h-4 w-4" />
               <span>Hướng dẫn</span>
@@ -189,7 +201,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               <button
                 type="button"
                 onClick={onOpenInstall}
-                className="btn-3d-white inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-semibold text-[#255d28]"
+                className="btn-3d-violet inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-bold"
               >
                 <Download className="h-4 w-4" />
                 <span>Cài App</span>
@@ -231,8 +243,16 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             <div className="flex shrink-0 flex-wrap items-center gap-1.5">
               <button
                 type="button"
+                onClick={onOpenGoogleDrive}
+                className="btn-3d-teal inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-0.5 font-bold"
+              >
+                <HardDrive className="h-3 w-3" />
+                <span>Google Drive</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => onOpenGuide('guide')}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#dfe7e2] bg-white px-2.5 py-0.5 font-semibold text-[#255d28] hover:bg-[#eaf5ec]"
+                className="btn-3d-white inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-0.5 font-bold"
               >
                 <BookOpen className="h-3 w-3" />
                 <span>Hướng dẫn &amp; Cài đặt</span>
@@ -240,15 +260,15 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               <button
                 type="button"
                 onClick={onOpenRestore}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#dfe7e2] bg-white px-2.5 py-0.5 font-semibold text-[#4d6154] hover:bg-[#eef3f0] hover:text-[#255d28]"
+                className="btn-3d-cream inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-0.5 font-bold"
               >
-                <History className="h-3 w-3 text-[#b46c0a]" />
+                <History className="h-3 w-3" />
                 <span>Khôi phục theo giờ</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenCloudSync}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#c7decb] bg-white px-2.5 py-0.5 font-semibold text-[#255d28] hover:bg-[#eaf5ec]"
+                className="btn-3d-violet inline-flex cursor-pointer items-center gap-1 rounded-md px-2.5 py-0.5 font-bold"
               >
                 <Users className="h-3 w-3" />
                 <span>{isSignedIn ? 'Tài khoản & Nhóm' : 'Đăng nhập đồng bộ'}</span>
@@ -276,7 +296,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileSheetOpen(false)}
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#eef3f0]"
+                className="btn-3d-slate flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -345,9 +365,9 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                     setMobileSheetOpen(false);
                     onOpenNewProject();
                   }}
-                  className="btn-3d-white flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold"
+                  className="btn-3d-white flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold"
                 >
-                  <FolderPlus className="h-4 w-4 text-[#28572b]" />
+                  <FolderPlus className="h-4 w-4" />
                   <span>Tạo mới dự án</span>
                 </button>
                 <button
@@ -356,10 +376,21 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                     setMobileSheetOpen(false);
                     onOpenRestore();
                   }}
-                  className="btn-3d-white flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[#255d28]"
+                  className="btn-3d-cream flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold"
                 >
-                  <History className="h-4 w-4 text-[#b46c0a]" />
+                  <History className="h-4 w-4" />
                   <span>Khôi phục theo giờ</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileSheetOpen(false);
+                    onOpenGoogleDrive();
+                  }}
+                  className="btn-3d-teal col-span-2 flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold"
+                >
+                  <HardDrive className="h-4 w-4" />
+                  <span>Google Drive — Lưu &amp; Mở hồ sơ</span>
                 </button>
                 <button
                   type="button"
@@ -367,7 +398,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                     setMobileSheetOpen(false);
                     onOpenGuide('guide');
                   }}
-                  className="btn-3d-white col-span-2 flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-[#255d28]"
+                  className="btn-3d-violet col-span-2 flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold"
                 >
                   <BookOpen className="h-4 w-4" />
                   <span>Hướng dẫn sử dụng &amp; Cài đặt mọi thiết bị</span>

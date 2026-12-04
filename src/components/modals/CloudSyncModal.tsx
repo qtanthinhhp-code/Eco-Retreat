@@ -88,7 +88,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Đóng cửa sổ đồng bộ"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#eef3f0]"
+            className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
           >
             <X className="h-4 w-4" />
           </button>
@@ -168,7 +168,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                 <button
                   type="button"
                   onClick={onSignOut}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[#cfdcd3] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#55665c] hover:bg-[#eef3f0]"
+                  className="btn-3d-rose inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-bold"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>Đăng xuất</span>
@@ -237,7 +237,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                   type="button"
                   disabled={syncing}
                   onClick={() => onSyncNow(true)}
-                  className="btn-3d-white flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-[#255d28] disabled:opacity-60"
+                  className="btn-3d-teal flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold disabled:opacity-60"
                 >
                   <UploadCloud className="h-4 w-4" />
                   <span>Đẩy lại toàn bộ dữ liệu máy này lên nguồn chung</span>
@@ -273,13 +273,13 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                 onClose();
                 onOpenRestore();
               }}
-              className="btn-3d-white flex min-h-[42px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-4 py-2 text-xs font-bold text-[#255d28]"
+              className="btn-3d-cream flex min-h-[42px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-4 py-2 text-xs font-bold"
             >
               <span className="flex items-center gap-2">
-                <History className="h-4 w-4 text-[#b46c0a]" />
+                <History className="h-4 w-4" />
                 <span>Mở Khôi phục dữ liệu theo mốc thời gian</span>
               </span>
-              <span className="font-mono text-[11px] font-bold text-[#55665c] tabular-nums">
+              <span className="font-mono text-[11px] font-bold tabular-nums">
                 {totalRestorePoints} mốc
               </span>
             </button>
@@ -290,7 +290,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[42px] w-full cursor-pointer rounded-xl border border-[#cfdcd3] bg-[#f9fbfa] py-2 text-sm font-semibold text-[#17211b] hover:bg-[#eef3f0]"
+            className="btn-3d-slate min-h-[42px] w-full cursor-pointer rounded-xl py-2 text-sm font-bold"
           >
             Đóng
           </button>

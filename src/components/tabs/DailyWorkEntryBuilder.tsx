@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { Calculator, Check, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 import type {
   BoqItem,
   ComputedBoqRow,
@@ -406,6 +406,8 @@ export const DailyWorkEntryBuilder: React.FC<DailyWorkEntryBuilderProps> = ({
 
   // Manual row override values (index -> edited string) when user adjusts auto-converted rows
   const [rowOverrides, setRowOverrides] = useState<Record<number, string>>({});
+  // Collapse the detailed converted BOQ table behind a "Quy đổi" button by default for compact field entry
+  const [showConversionTable, setShowConversionTable] = useState(false);
 
   // Clear overrides whenever underlying formula inputs change
   const activePreviewRows: ComputedBoqRow[] = useMemo(() => {
@@ -584,144 +586,189 @@ export const DailyWorkEntryBuilder: React.FC<DailyWorkEntryBuilderProps> = ({
     }
   };
 
-  const renderEditableConversionTable = (rows: ComputedBoqRow[]) => (
-    <>
-      {/* Mobile Stacked Conversion Cards (no horizontal panning on field phones) */}
-      <div className="space-y-2 md:hidden">
-        {rows.length === 0 ? (
-          <div className="rounded-xl border border-[#dfe7e2] bg-white p-3.5 text-center text-xs text-[#55665c]">
-            Chưa có đầu mục quy đổi. Vui lòng kiểm tra thông số nhập phía trên.
+  const renderEditableConversionTable = (rows: ComputedBoqRow[]) => {
+    const matchedCount = rows.filter((r) => !r.info && Boolean(r.ln) && r.v > 0).length;
+    const totalCount = rows.length;
+    const hasUnmatched = rows.some((r) => !r.info && !r.ln && r.v > 0);
+
+    return (
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#cfe0d5] bg-[#f4faf6] px-3 py-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#17211b]">
+            <span className="font-semibold text-[#255d28]">
+              {totalCount === 0
+                ? 'Chưa có thông số quy đổi BOQ'
+                : `Tự động quy đổi: ${matchedCount}/${totalCount} đầu mục BOQ`}
+            </span>
+            {hasUnmatched && (
+              <span className="text-[11px] font-semibold text-[#a62626]">
+                (Có dòng chưa khớp BOQ)
+              </span>
+            )}
           </div>
-        ) : (
-          rows.map((r, i) => (
-            <div
-              key={`mob_${r.label}_${i}`}
-              className={`card-3d-sub rounded-xl p-3 ${
-                r.info ? '!bg-[#fff8e8]' : ''
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold text-[#17211b]">{r.label}</div>
-                  {r.txt && <div className="mt-0.5 text-[11px] text-[#55665c]">{r.txt}</div>}
-                </div>
-                <span className="shrink-0 font-mono text-[11px] font-semibold text-[#55665c]">
-                  {r.u}
-                </span>
-              </div>
+          <button
+            type="button"
+            onClick={() => setShowConversionTable((prev) => !prev)}
+            aria-expanded={showConversionTable}
+            className={`inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold sm:min-h-0 sm:rounded-lg ${
+              showConversionTable ? 'btn-3d-amber' : 'btn-3d-teal'
+            }`}
+          >
+            <Calculator className="h-3.5 w-3.5" />
+            <span>
+              {showConversionTable
+                ? 'Ẩn bảng quy đổi BOQ'
+                : `Quy đổi (${totalCount} mục)`}
+            </span>
+            {showConversionTable ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </button>
+        </div>
 
-              <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#eef3f0] pt-2">
-                <div className="min-w-0 flex-1 text-[11px]">
-                  {r.info ? (
-                    <span className="italic text-[#55665c]">Tham khảo hiện trường</span>
-                  ) : r.ln ? (
-                    <span className="line-clamp-1 text-[#17211b]">
-                      <span className="font-mono font-bold text-[#28572b]">STT {r.ln.stt}</span> ·{' '}
-                      {r.ln.name}
-                    </span>
-                  ) : (
-                    <span className="font-semibold text-[#a62626]">Chưa khớp BOQ</span>
-                  )}
+        {showConversionTable && (
+          <>
+            {/* Mobile Stacked Conversion Cards (no horizontal panning on field phones) */}
+            <div className="space-y-2 md:hidden">
+              {rows.length === 0 ? (
+                <div className="rounded-xl border border-[#dfe7e2] bg-white p-3.5 text-center text-xs text-[#55665c]">
+                  Chưa có đầu mục quy đổi. Vui lòng kiểm tra thông số nhập phía trên.
                 </div>
+              ) : (
+                rows.map((r, i) => (
+                  <div
+                    key={`mob_${r.label}_${i}`}
+                    className={`card-3d-sub rounded-xl p-3 ${
+                      r.info ? '!bg-[#fff8e8]' : ''
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-bold text-[#17211b]">{r.label}</div>
+                        {r.txt && <div className="mt-0.5 text-[11px] text-[#55665c]">{r.txt}</div>}
+                      </div>
+                      <span className="shrink-0 font-mono text-[11px] font-semibold text-[#55665c]">
+                        {r.u}
+                      </span>
+                    </div>
 
-                {r.info ? (
-                  <span className="font-mono text-sm font-bold tabular-nums text-[#92400e]">
-                    {fmtNum(r.v)} {r.u}
-                  </span>
-                ) : (
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="any"
-                    value={
-                      rowOverrides[i] !== undefined
-                        ? rowOverrides[i]
-                        : Number(r.v.toFixed(3))
-                    }
-                    onChange={(e) =>
-                      setRowOverrides((prev) => ({ ...prev, [i]: e.target.value }))
-                    }
-                    className="min-h-[42px] w-28 shrink-0 rounded-lg border border-[#3b7a3e]/60 bg-white px-2.5 py-1.5 text-right font-mono text-base font-bold tabular-nums text-[#28572b] outline-none focus:border-[#3b7a3e]"
-                  />
-                )}
-              </div>
+                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#eef3f0] pt-2">
+                      <div className="min-w-0 flex-1 text-[11px]">
+                        {r.info ? (
+                          <span className="italic text-[#55665c]">Tham khảo hiện trường</span>
+                        ) : r.ln ? (
+                          <span className="line-clamp-1 text-[#17211b]">
+                            <span className="font-mono font-bold text-[#28572b]">STT {r.ln.stt}</span> ·{' '}
+                            {r.ln.name}
+                          </span>
+                        ) : (
+                          <span className="font-semibold text-[#a62626]">Chưa khớp BOQ</span>
+                        )}
+                      </div>
+
+                      {r.info ? (
+                        <span className="font-mono text-sm font-bold tabular-nums text-[#92400e]">
+                          {fmtNum(r.v)} {r.u}
+                        </span>
+                      ) : (
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          step="any"
+                          value={
+                            rowOverrides[i] !== undefined
+                              ? rowOverrides[i]
+                              : Number(r.v.toFixed(3))
+                          }
+                          onChange={(e) =>
+                            setRowOverrides((prev) => ({ ...prev, [i]: e.target.value }))
+                          }
+                          className="min-h-[42px] w-28 shrink-0 rounded-lg border border-[#3b7a3e]/60 bg-white px-2.5 py-1.5 text-right font-mono text-base font-bold tabular-nums text-[#28572b] outline-none focus:border-[#3b7a3e]"
+                        />
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
-          ))
+
+            {/* Desktop High-Density Table */}
+            <div className="hidden overflow-x-auto rounded-lg border border-[#dfe7e2] md:block">
+              <table className="w-full border-collapse bg-white text-xs">
+                <thead>
+                  <tr className="border-b border-[#dfe7e2] bg-[#f0f5f2] text-left font-bold text-[#17211b]">
+                    <th className="px-2.5 py-2">Đầu mục BOQ được quy đổi</th>
+                    <th className="px-2.5 py-2">Diễn giải quy đổi tự động</th>
+                    <th className="px-2.5 py-2 text-right">KL quy đổi</th>
+                    <th className="px-2.5 py-2">ĐV</th>
+                    <th className="px-2.5 py-2">Khớp dòng BOQ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-3 py-4 text-center text-[#55665c]">
+                        Chưa có đầu mục quy đổi. Vui lòng kiểm tra thông số nhập phía trên.
+                      </td>
+                    </tr>
+                  ) : (
+                    rows.map((r, i) => (
+                      <tr
+                        key={`${r.label}_${i}`}
+                        className={`border-b border-[#dfe7e2] last:border-b-0 ${
+                          r.info ? 'bg-[#fff8e8]' : 'hover:bg-[#f9fbfa]'
+                        }`}
+                      >
+                        <td className="px-2.5 py-2 font-semibold text-[#17211b]">{r.label}</td>
+                        <td className="min-w-[200px] px-2.5 py-2 text-[#55665c]">{r.txt}</td>
+                        <td className="px-2.5 py-1.5 text-right font-mono tabular-nums">
+                          {r.info ? (
+                            <span className="font-bold text-[#92400e]">{fmtNum(r.v)}</span>
+                          ) : (
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              step="any"
+                              value={
+                                rowOverrides[i] !== undefined
+                                  ? rowOverrides[i]
+                                  : Number(r.v.toFixed(3))
+                              }
+                              onChange={(e) =>
+                                setRowOverrides((prev) => ({ ...prev, [i]: e.target.value }))
+                              }
+                              className="w-24 rounded border border-[#cfdcd3] bg-white px-2 py-1 text-right font-mono text-xs font-bold tabular-nums text-[#28572b] outline-none focus:border-[#3b7a3e]"
+                            />
+                          )}
+                        </td>
+                        <td className="px-2.5 py-2 text-[#55665c]">{r.u}</td>
+                        <td className="min-w-[180px] px-2.5 py-2 text-[11px]">
+                          {r.info ? (
+                            <span className="italic text-[#55665c]">Tham khảo hiện trường</span>
+                          ) : r.ln ? (
+                            <span className="text-[#17211b]">
+                              <span className="font-mono font-bold text-[#28572b]">STT {r.ln.stt}</span> ·{' '}
+                              {r.ln.name}
+                            </span>
+                          ) : (
+                            <span className="font-semibold text-[#a62626]">
+                              Chưa khớp đầu mục BOQ dự án
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
-
-      {/* Desktop High-Density Table */}
-      <div className="hidden overflow-x-auto rounded-lg border border-[#dfe7e2] md:block">
-        <table className="w-full border-collapse bg-white text-xs">
-          <thead>
-            <tr className="border-b border-[#dfe7e2] bg-[#f0f5f2] text-left font-bold text-[#17211b]">
-              <th className="px-2.5 py-2">Đầu mục BOQ được quy đổi</th>
-              <th className="px-2.5 py-2">Diễn giải quy đổi tự động</th>
-              <th className="px-2.5 py-2 text-right">KL quy đổi</th>
-              <th className="px-2.5 py-2">ĐV</th>
-              <th className="px-2.5 py-2">Khớp dòng BOQ</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-3 py-4 text-center text-[#55665c]">
-                  Chưa có đầu mục quy đổi. Vui lòng kiểm tra thông số nhập phía trên.
-                </td>
-              </tr>
-            ) : (
-              rows.map((r, i) => (
-                <tr
-                  key={`${r.label}_${i}`}
-                  className={`border-b border-[#dfe7e2] last:border-b-0 ${
-                    r.info ? 'bg-[#fff8e8]' : 'hover:bg-[#f9fbfa]'
-                  }`}
-                >
-                  <td className="px-2.5 py-2 font-semibold text-[#17211b]">{r.label}</td>
-                  <td className="min-w-[200px] px-2.5 py-2 text-[#55665c]">{r.txt}</td>
-                  <td className="px-2.5 py-1.5 text-right font-mono tabular-nums">
-                    {r.info ? (
-                      <span className="font-bold text-[#92400e]">{fmtNum(r.v)}</span>
-                    ) : (
-                      <input
-                        type="number"
-                        inputMode="decimal"
-                        step="any"
-                        value={
-                          rowOverrides[i] !== undefined
-                            ? rowOverrides[i]
-                            : Number(r.v.toFixed(3))
-                        }
-                        onChange={(e) =>
-                          setRowOverrides((prev) => ({ ...prev, [i]: e.target.value }))
-                        }
-                        className="w-24 rounded border border-[#cfdcd3] bg-white px-2 py-1 text-right font-mono text-xs font-bold tabular-nums text-[#28572b] outline-none focus:border-[#3b7a3e]"
-                      />
-                    )}
-                  </td>
-                  <td className="px-2.5 py-2 text-[#55665c]">{r.u}</td>
-                  <td className="min-w-[180px] px-2.5 py-2 text-[11px]">
-                    {r.info ? (
-                      <span className="italic text-[#55665c]">Tham khảo hiện trường</span>
-                    ) : r.ln ? (
-                      <span className="text-[#17211b]">
-                        <span className="font-mono font-bold text-[#28572b]">STT {r.ln.stt}</span> ·{' '}
-                        {r.ln.name}
-                      </span>
-                    ) : (
-                      <span className="font-semibold text-[#a62626]">
-                        Chưa khớp đầu mục BOQ dự án
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </>
-  );
+    );
+  };
 
   return (
     <div className="space-y-4">
@@ -763,10 +810,8 @@ export const DailyWorkEntryBuilder: React.FC<DailyWorkEntryBuilderProps> = ({
                     key={d}
                     type="button"
                     onClick={() => handleChangeCongDiameter(d)}
-                    className={`cursor-pointer rounded-lg border px-2.5 py-1.5 font-mono text-xs font-bold transition ${
-                      congD === d
-                        ? 'border-[#b46c0a] bg-[#fef3c7] text-[#92400e]'
-                        : 'border-[#cfdcd3] bg-white text-[#17211b] hover:bg-[#eef3f0]'
+                    className={`cursor-pointer rounded-lg px-2.5 py-1.5 font-mono text-xs font-bold ${
+                      congD === d ? 'btn-3d-amber' : 'btn-3d-white'
                     }`}
                   >
                     D{d}
@@ -847,10 +892,8 @@ export const DailyWorkEntryBuilder: React.FC<DailyWorkEntryBuilderProps> = ({
                 <button
                   type="button"
                   onClick={() => setCongInputMode('segments')}
-                  className={`flex-1 cursor-pointer rounded-lg border px-2.5 py-2 text-xs font-semibold ${
-                    congInputMode === 'segments'
-                      ? 'border-[#28572b] bg-[#2f7d36] text-white'
-                      : 'border-[#cfdcd3] bg-white text-[#17211b]'
+                  className={`flex-1 cursor-pointer rounded-lg px-2.5 py-2 text-xs font-bold ${
+                    congInputMode === 'segments' ? 'btn-3d-green' : 'btn-3d-white'
                   }`}
                 >
                   Theo số đoạn (đốt)
@@ -858,10 +901,8 @@ export const DailyWorkEntryBuilder: React.FC<DailyWorkEntryBuilderProps> = ({
                 <button
                   type="button"
                   onClick={() => setCongInputMode('meters')}
-                  className={`flex-1 cursor-pointer rounded-lg border px-2.5 py-2 text-xs font-semibold ${
-                    congInputMode === 'meters'
-                      ? 'border-[#28572b] bg-[#2f7d36] text-white'
-                      : 'border-[#cfdcd3] bg-white text-[#17211b]'
+                  className={`flex-1 cursor-pointer rounded-lg px-2.5 py-2 text-xs font-bold ${
+                    congInputMode === 'meters' ? 'btn-3d-green' : 'btn-3d-white'
                   }`}
                 >
                   Theo mét dài (md)
@@ -956,7 +997,7 @@ export const DailyWorkEntryBuilder: React.FC<DailyWorkEntryBuilderProps> = ({
               <button
                 type="button"
                 onClick={() => setShowCongElev((v) => !v)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfdcd3] bg-white px-3 py-2 text-xs font-semibold text-[#28572b] hover:bg-[#eef3f0]"
+                className="btn-3d-teal inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold"
               >
                 {showCongElev ? (
                   <ChevronUp className="h-3.5 w-3.5" />
@@ -970,7 +1011,7 @@ export const DailyWorkEntryBuilder: React.FC<DailyWorkEntryBuilderProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectCatalogCongSeg(congSegId)}
-                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#55665c] hover:text-[#28572b]"
+                  className="btn-3d-cream inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Khôi phục hồ sơ</span>
@@ -1173,10 +1214,8 @@ export const DailyWorkEntryBuilder: React.FC<DailyWorkEntryBuilderProps> = ({
             <button
               type="button"
               onClick={() => setSewerSubMode('pipe')}
-              className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                sewerSubMode === 'pipe'
-                  ? 'border-[#b46c0a] bg-[#fef3c7] text-[#92400e]'
-                  : 'border-[#cfdcd3] bg-white text-[#17211b]'
+              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold ${
+                sewerSubMode === 'pipe' ? 'btn-3d-amber' : 'btn-3d-white'
               }`}
             >
               Tuyến ống uPVC D200 / D315
@@ -1184,10 +1223,8 @@ export const DailyWorkEntryBuilder: React.FC<DailyWorkEntryBuilderProps> = ({
             <button
               type="button"
               onClick={() => setSewerSubMode('ga')}
-              className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                sewerSubMode === 'ga'
-                  ? 'border-[#b46c0a] bg-[#fef3c7] text-[#92400e]'
-                  : 'border-[#cfdcd3] bg-white text-[#17211b]'
+              className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold ${
+                sewerSubMode === 'ga' ? 'btn-3d-amber' : 'btn-3d-white'
               }`}
             >
               Hố ga thoát nước thải
@@ -1250,10 +1287,8 @@ export const DailyWorkEntryBuilder: React.FC<DailyWorkEntryBuilderProps> = ({
                   <button
                     type="button"
                     onClick={() => setSewerLenMode('pieces')}
-                    className={`flex-1 cursor-pointer rounded-lg border px-2 py-2 text-xs font-semibold ${
-                      sewerLenMode === 'pieces'
-                        ? 'border-[#28572b] bg-[#2f7d36] text-white'
-                        : 'border-[#cfdcd3] bg-white text-[#17211b]'
+                    className={`flex-1 cursor-pointer rounded-lg px-2 py-2 text-xs font-bold ${
+                      sewerLenMode === 'pieces' ? 'btn-3d-green' : 'btn-3d-white'
                     }`}
                   >
                     Số cây ống
@@ -1261,10 +1296,8 @@ export const DailyWorkEntryBuilder: React.FC<DailyWorkEntryBuilderProps> = ({
                   <button
                     type="button"
                     onClick={() => setSewerLenMode('meters')}
-                    className={`flex-1 cursor-pointer rounded-lg border px-2 py-2 text-xs font-semibold ${
-                      sewerLenMode === 'meters'
-                        ? 'border-[#28572b] bg-[#2f7d36] text-white'
-                        : 'border-[#cfdcd3] bg-white text-[#17211b]'
+                    className={`flex-1 cursor-pointer rounded-lg px-2 py-2 text-xs font-bold ${
+                      sewerLenMode === 'meters' ? 'btn-3d-green' : 'btn-3d-white'
                     }`}
                   >
                     Mét dài (md)

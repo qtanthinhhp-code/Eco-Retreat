@@ -3,10 +3,10 @@
   "appId": "1:425443069561:web:e1ddfd81c3adb82fe7cea8",
   "apiKey": "AIzaSyA8Io61QQnLQ9zVlqUVgk9y7wGl2WCyspQ",
   "authDomain": "ordinal-nova-k4cnq.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-hxanhhousebocotu-92178f80-b359-48d1-89f3-f96e4f91df00",
   "storageBucket": "ordinal-nova-k4cnq.firebasestorage.app",
   "messagingSenderId": "425443069561",
   "measurementId": "",
   "oAuthClientId": "425443069561-aqu7gs1giv1tnnt2jeres1djiapd2h4j.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "recaptchaSiteKey": "",
+  "firestoreDatabaseId": "ai-studio-hxanhhousebocotu-92178f80-b359-48d1-89f3-f96e4f91df00"
 }

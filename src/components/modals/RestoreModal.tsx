@@ -131,7 +131,7 @@ export const RestoreModal: React.FC<RestoreModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Đóng cửa sổ khôi phục"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#55665c] hover:bg-[#eef3f0]"
+            className="btn-3d-slate flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl"
           >
             <X className="h-4 w-4" />
           </button>
@@ -183,7 +183,7 @@ export const RestoreModal: React.FC<RestoreModalProps> = ({
               type="button"
               disabled={savingCheckpoint}
               onClick={() => void handleSaveCheckpoint()}
-              className="btn-3d-white inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-bold text-[#255d28] disabled:opacity-50"
+              className="btn-3d-teal inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold disabled:opacity-50"
             >
               <BookmarkPlus className="h-4 w-4" />
               <span>{savingCheckpoint ? 'Đang tạo mốc...' : 'Tạo mốc sao lưu ngay'}</span>
@@ -191,8 +191,8 @@ export const RestoreModal: React.FC<RestoreModalProps> = ({
           </div>
 
           {/* Source Filter Tabs */}
-          <div className="flex items-center justify-between gap-2 border-b border-[#dfe7e2] pb-2">
-            <div className="flex items-center gap-1 rounded-lg bg-[#f0f5f2] p-1">
+          <div className="flex items-center justify-between gap-2 border-b border-[#dfe7e2] pb-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               {[
                 { id: 'all' as const, label: `Tất cả (${allSnapshots.length})` },
                 { id: 'cloud' as const, label: `Đám mây chung (${cloudSnapshots.length})` },
@@ -205,10 +205,8 @@ export const RestoreModal: React.FC<RestoreModalProps> = ({
                     setSourceFilter(tab.id);
                     setConfirmRestore(false);
                   }}
-                  className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                    sourceFilter === tab.id
-                      ? 'bg-white text-[#255d28] shadow-2xs'
-                      : 'text-[#55665c] hover:text-[#17211b]'
+                  className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold ${
+                    sourceFilter === tab.id ? 'btn-3d-green' : 'btn-3d-slate'
                   }`}
                 >
                   {tab.label}
@@ -235,10 +233,10 @@ export const RestoreModal: React.FC<RestoreModalProps> = ({
                       setSelectedId(snap.id);
                       setConfirmRestore(false);
                     }}
-                    className={`w-full cursor-pointer rounded-xl border p-3 text-left transition ${
+                    className={`w-full cursor-pointer rounded-xl p-3 text-left transition ${
                       isSelected
-                        ? 'border-[#2f7d36] bg-[#f0f9f2] shadow-xs'
-                        : 'border-[#dfe7e2] bg-white hover:bg-[#f9fbfa]'
+                        ? 'border border-[#255d28] border-b-[3px] border-b-[#1f5023] bg-gradient-to-b from-[#e5f8eb] via-[#d2f0dc] to-[#bee4cb] shadow-[0_2px_4px_rgba(22,68,36,0.14)] ring-2 ring-[#255d28]/30'
+                        : 'btn-3d-white'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -337,14 +335,14 @@ export const RestoreModal: React.FC<RestoreModalProps> = ({
                           isSignedIn && syncCloudOnRestore
                         );
                       }}
-                      className="cursor-pointer rounded-lg bg-[#d97706] px-3 py-1.5 font-bold text-white hover:bg-[#b45309] disabled:opacity-50"
+                      className="btn-3d-amber cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-bold disabled:opacity-50"
                     >
                       Xác nhận khôi phục
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmRestore(false)}
-                      className="cursor-pointer rounded-lg border border-[#cfdcd3] bg-white px-3 py-1.5 font-semibold text-[#17211b]"
+                      className="btn-3d-slate cursor-pointer rounded-xl px-3.5 py-1.5 text-xs font-bold"
                     >
                       Hủy
                     </button>
@@ -361,17 +359,17 @@ export const RestoreModal: React.FC<RestoreModalProps> = ({
               <button
                 type="button"
                 onClick={onExportJson}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfdcd3] bg-white px-2.5 py-1.5 font-semibold text-[#17211b] hover:bg-[#eef3f0]"
+                className="btn-3d-violet inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
               >
-                <Download className="h-3.5 w-3.5 text-[#28572b]" />
+                <Download className="h-3.5 w-3.5" />
                 <span>Tải file sao lưu (.json)</span>
               </button>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfdcd3] bg-white px-2.5 py-1.5 font-semibold text-[#17211b] hover:bg-[#eef3f0]"
+                className="btn-3d-cream inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold"
               >
-                <Upload className="h-3.5 w-3.5 text-[#28572b]" />
+                <Upload className="h-3.5 w-3.5" />
                 <span>Nạp từ file (.json)</span>
               </button>
               <input
@@ -393,7 +391,7 @@ export const RestoreModal: React.FC<RestoreModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[42px] w-full cursor-pointer rounded-xl border border-[#cfdcd3] bg-[#f9fbfa] py-2 text-sm font-semibold text-[#17211b] hover:bg-[#eef3f0]"
+            className="btn-3d-slate min-h-[42px] w-full cursor-pointer rounded-xl py-2 text-sm font-bold"
           >
             Đóng
           </button>

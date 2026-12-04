@@ -1,13 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import { doc, onSnapshot, type Unsubscribe } from 'firebase/firestore';
 import { CATALOG, SEED_PROJECTS } from './data/catalogData';
 import {
   auth,
+  clearDriveAccessToken,
   db,
   googleProvider,
   handleFirestoreError,
   OperationType,
+  setDriveAccessToken,
   SHARED_WORKSPACE_ID,
 } from './firebase';
 import type {
@@ -75,6 +83,11 @@ import {
   ScheduleBoqImportModal,
   type ScheduleBoqApplyPayload,
 } from './components/modals/ScheduleBoqImportModal';
+import {
+  GoogleDriveModal,
+  type DrivePickedAttachment,
+  type DriveQuickUploadKind,
+} from './components/modals/GoogleDriveModal';
 import { UserGuideModal } from './components/modals/UserGuideModal';
 import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
 import { exportDailyExcel, exportWeeklyExcel } from './utils/reportExport';
@@ -185,6 +198,16 @@ export default function App() {
   const [restoreModalOpen, setRestoreModalOpen] = useState(false);
   const [guideModalOpen, setGuideModalOpen] = useState(false);
   const [guideSection, setGuideSection] = useState<'guide' | 'install'>('guide');
+  const [driveModalOpen, setDriveModalOpen] = useState(false);
+  const [driveModalMode, setDriveModalMode] = useState<'manage' | 'pick_schedule' | 'pick_daily'>(
+    'manage'
+  );
+  const [driveQuickUpload, setDriveQuickUpload] = useState<DriveQuickUploadKind | null>(null);
+  const [pendingScheduleDriveFile, setPendingScheduleDriveFile] =
+    useState<DrivePickedAttachment | null>(null);
+  const [pendingDailyDriveFile, setPendingDailyDriveFile] =
+    useState<DrivePickedAttachment | null>(null);
+  const [dailySmartOpenSignal, setDailySmartOpenSignal] = useState(0);
   const [restoring, setRestoring] = useState(false);
   const [localSnapshots, setLocalSnapshots] = useState<LocalRestoreSnapshot[]>(() =>
     loadLocalSnapshots()
@@ -253,6 +276,18 @@ export default function App() {
   const openUserGuide = useCallback((section: 'guide' | 'install' = 'guide') => {
     setGuideSection(section);
     setGuideModalOpen(true);
+  }, []);
+
+  const openDriveManage = useCallback((quickUpload: DriveQuickUploadKind | null = null) => {
+    setDriveModalMode('manage');
+    setDriveQuickUpload(quickUpload);
+    setDriveModalOpen(true);
+  }, []);
+
+  const openDrivePicker = useCallback((mode: 'pick_schedule' | 'pick_daily') => {
+    setDriveModalMode(mode);
+    setDriveQuickUpload(null);
+    setDriveModalOpen(true);
   }, []);
 
   const warnedFullRef = useRef(false);
@@ -402,7 +437,11 @@ export default function App() {
     setAuthLoading(true);
     setSyncError(null);
     try {
-      await signInWithPopup(auth, googleProvider);
+      const result = await signInWithPopup(auth, googleProvider);
+      const credential = GoogleAuthProvider.credentialFromResult(result);
+      if (credential?.accessToken) {
+        setDriveAccessToken(credential.accessToken);
+      }
       setCloudModalOpen(false);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -415,6 +454,7 @@ export default function App() {
   }, []);
 
   const handleGoogleSignOut = useCallback(async () => {
+    clearDriveAccessToken();
     await signOut(auth);
     setCloudMeta(null);
     setHasPendingLocalChanges(false);
@@ -708,24 +748,37 @@ export default function App() {
     showToast('Đã xuất file sao lưu JSON.');
   };
 
+  const restoreFromJsonText = useCallback(
+    (text: string, sourceLabel = 'file JSON'): boolean => {
+      try {
+        const parsed = JSON.parse(text) as Partial<AppState>;
+        if (!parsed || !Array.isArray(parsed.projects) || parsed.projects.length === 0) {
+          showToast('File JSON không đúng định dạng báo cáo.');
+          return false;
+        }
+        recordLocalSnapshot(`Trước khi khôi phục từ ${sourceLabel}`);
+        const nextProjects = parsed.projects.map(hydrateProject);
+        nextProjects.forEach((p) => markProjectDirty(p.id));
+        setState({
+          activeProjectId: parsed.activeProjectId || nextProjects[0].id,
+          week: parsed.week || DEFAULT_WEEK,
+          projects: nextProjects,
+        });
+        setRestoreModalOpen(false);
+        showToast(`Đã khôi phục dữ liệu từ ${sourceLabel} thành công.`);
+        return true;
+      } catch {
+        showToast(`Không thể đọc ${sourceLabel} sao lưu.`);
+        return false;
+      }
+    },
+    [recordLocalSnapshot, markProjectDirty, showToast]
+  );
+
   const handleImportJson = async (file: File) => {
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as Partial<AppState>;
-      if (!parsed || !Array.isArray(parsed.projects) || parsed.projects.length === 0) {
-        showToast('File JSON không đúng định dạng báo cáo.');
-        return;
-      }
-      recordLocalSnapshot('Trước khi khôi phục từ file JSON');
-      const nextProjects = parsed.projects.map(hydrateProject);
-      nextProjects.forEach((p) => markProjectDirty(p.id));
-      setState({
-        activeProjectId: parsed.activeProjectId || nextProjects[0].id,
-        week: parsed.week || DEFAULT_WEEK,
-        projects: nextProjects,
-      });
-      setRestoreModalOpen(false);
-      showToast('Đã khôi phục dữ liệu từ file JSON thành công.');
+      restoreFromJsonText(text, `tệp ${file.name}`);
     } catch {
       showToast('Không thể đọc file JSON sao lưu.');
     }
@@ -1405,6 +1458,7 @@ export default function App() {
         onSelectWeek={(week) => setState((prev) => ({ ...prev, week }))}
         onOpenNewProject={() => setNewProjectOpen(true)}
         onOpenPrintExport={() => setPrintExportOpen(true)}
+        onOpenGoogleDrive={() => openDriveManage(null)}
         onOpenGuide={openUserGuide}
       />
 
@@ -1429,6 +1483,7 @@ export default function App() {
           showInstallOption={!isInstalled}
           onOpenInstall={() => setInstallModalOpen(true)}
           onOpenPrintExport={() => setPrintExportOpen(true)}
+          onOpenGoogleDrive={() => openDriveManage(null)}
           onOpenRestore={() => setRestoreModalOpen(true)}
           onOpenGuide={openUserGuide}
           counts={{
@@ -1463,6 +1518,10 @@ export default function App() {
             week={state.week}
             initialDate={activeDailyDate}
             initialBoqRowR={dailyInitialBoqR}
+            externalOpenSmartTrigger={dailySmartOpenSignal}
+            pendingDriveAttachment={pendingDailyDriveFile}
+            onConsumeDriveAttachment={() => setPendingDailyDriveFile(null)}
+            onOpenDrivePickerForDaily={() => openDrivePicker('pick_daily')}
             onDateChange={setActiveDailyDate}
             onSaveDailyLog={handleSaveDailyLog}
             onUpdateProjectPresets={handleUpdateProjectPresets}
@@ -1586,6 +1645,7 @@ export default function App() {
           exportBoqCsv(activeProject, state.week);
           showToast('Đã xuất file CSV BOQ.');
         }}
+        onUploadToDrive={(kind) => openDriveManage(kind)}
         onClose={() => setPrintExportOpen(false)}
       />
 
@@ -1602,8 +1662,38 @@ export default function App() {
       <ScheduleBoqImportModal
         open={scheduleBoqImportOpen}
         project={activeProject}
+        externalAttachment={pendingScheduleDriveFile}
+        onConsumeExternalAttachment={() => setPendingScheduleDriveFile(null)}
+        onOpenDrivePicker={() => openDrivePicker('pick_schedule')}
         onApply={handleApplyScheduleBoqUpdate}
         onClose={() => setScheduleBoqImportOpen(false)}
+        onToast={showToast}
+      />
+
+      <GoogleDriveModal
+        open={driveModalOpen}
+        mode={driveModalMode}
+        initialQuickUpload={driveQuickUpload}
+        project={activeProject}
+        appState={state}
+        week={state.week}
+        dailyDate={activeDailyDate}
+        onImportScheduleFile={(file) => {
+          setPendingScheduleDriveFile(file);
+          setScheduleBoqImportOpen(true);
+        }}
+        onImportDailyFile={(file) => {
+          setPendingDailyDriveFile(file);
+          setActiveTab('daily');
+          setDailySmartOpenSignal((n) => n + 1);
+        }}
+        onRestoreBackupJson={(jsonText, fileName) => {
+          restoreFromJsonText(jsonText, `Google Drive (${fileName})`);
+        }}
+        onClose={() => {
+          setDriveModalOpen(false);
+          setDriveQuickUpload(null);
+        }}
         onToast={showToast}
       />
 
