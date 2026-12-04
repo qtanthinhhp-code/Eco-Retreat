@@ -683,14 +683,16 @@ export function exportBoqCsv(proj: Project, week: string) {
       'T6',
       'T7',
       'CN',
-      'KL tuan',
-      'Luy ke',
-      '% Sau DC',
+      'KL tuần',
+      'Lũy kế kỳ này',
+      'Tổng lũy kế',
+      '% Sau ĐC',
     ],
   ];
   cat.boq.forEach((l) => {
     const base = (l.prev || 0) + (l.cur || 0);
-    const cum = base + (ag.cum[l.r] || 0);
+    const periodCum = ag.cum[l.r] || 0;
+    const cum = base + periodCum;
     const d = ag.days[l.r] || [0, 0, 0, 0, 0, 0, 0];
     const vq = Number(l.varQty) || 0;
     const adjHd = Math.max(0, (l.hd || 0) + vq);
@@ -710,6 +712,7 @@ export function exportBoqCsv(proj: Project, week: string) {
       base.toFixed(2),
       ...d.map((v) => v.toFixed(2)),
       (ag.wk[l.r] || 0).toFixed(2),
+      periodCum.toFixed(2),
       cum.toFixed(2),
       (adjHd > 0 ? (cum / adjHd) * 100 : 0).toFixed(1),
     ]);

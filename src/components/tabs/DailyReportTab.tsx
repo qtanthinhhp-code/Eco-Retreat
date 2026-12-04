@@ -12,6 +12,7 @@ import {
   Printer,
   Send,
   Settings2,
+  Sparkles,
   Trash2,
   UserCheck,
   X,
@@ -56,6 +57,10 @@ import {
 import { DailyWorkEntryBuilder } from './DailyWorkEntryBuilder';
 import { DailyPhotosSection } from './DailyPhotosSection';
 import { InputPresetsModal } from '../modals/InputPresetsModal';
+import {
+  DailySmartImportModal,
+  type SmartApplyPayload,
+} from '../modals/DailySmartImportModal';
 
 interface DailyReportTabProps {
   project: Project;
@@ -122,6 +127,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
   const [presetsModalTab, setPresetsModalTab] = useState<
     'crew' | 'equipment' | 'materials' | null
   >(null);
+  const [smartImportOpen, setSmartImportOpen] = useState(false);
 
   const [date, setDate] = useState<string>(() => {
     if (initialDate) return initialDate;
@@ -167,6 +173,7 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
   const [matPresetIdx, setMatPresetIdx] = useState<string>('0');
   const [editingEntryId, setEditingEntryId] = useState<string | null>(null);
   const [editEntryTitle, setEditEntryTitle] = useState('');
+  const [boqSectionScope, setBoqSectionScope] = useState<'today' | 'period'>('today');
 
   const weekDayOptions = useMemo(() => {
     const start = weekStartMs(week);
@@ -249,21 +256,45 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
     [project.entries, date]
   );
 
-  // Aggregate daily BOQ conversion totals across all entries on this date
-  const dailyBoqSummary = useMemo(() => {
-    const totalsByR: Record<string, number> = {};
-    dailyEntries.forEach((e) => {
+  // Aggregate daily BOQ conversion totals on this date + live cumulative "Lũy kế kỳ này" up to this date
+  const { dailyBoqSummary, periodBoqSummary, periodCumByR } = useMemo(() => {
+    const totalsToday: Record<string, number> = {};
+    const totalsUpToDate: Record<string, number> = {};
+    (project.entries || []).forEach((e) => {
+      if (!e.date || e.date > date) return;
+      const isToday = e.date === date;
       Object.entries(e.q || {}).forEach(([rKey, val]) => {
-        totalsByR[rKey] = (totalsByR[rKey] || 0) + (Number(val) || 0);
+        const v = Number(val) || 0;
+        totalsUpToDate[rKey] = (totalsUpToDate[rKey] || 0) + v;
+        if (isToday) {
+          totalsToday[rKey] = (totalsToday[rKey] || 0) + v;
+        }
       });
     });
-    return cat.boq
-      .filter((item) => (totalsByR[String(item.r)] || 0) > 0)
-      .map((item) => ({
-        item,
-        qty: totalsByR[String(item.r)] || 0,
-      }));
-  }, [dailyEntries, cat.boq]);
+
+    const buildRows = (sourceMap: Record<string, number>) =>
+      cat.boq
+        .filter((item) => (sourceMap[String(item.r)] || 0) > 0)
+        .map((item) => {
+          const key = String(item.r);
+          const qty = totalsToday[key] || 0;
+          const periodCum = totalsUpToDate[key] || 0;
+          const base = (item.prev || 0) + (item.cur || 0);
+          const totalCum = base + periodCum;
+          const adjHd = Math.max(0, (item.hd || 0) + (Number(item.varQty) || 0));
+          const pct = adjHd > 0 ? (totalCum / adjHd) * 100 : 0;
+          return { item, qty, periodCum, totalCum, base, adjHd, pct };
+        });
+
+    return {
+      dailyBoqSummary: buildRows(totalsToday),
+      periodBoqSummary: buildRows(totalsUpToDate),
+      periodCumByR: totalsUpToDate,
+    };
+  }, [project.entries, date, cat.boq]);
+
+  const activeSection6Rows =
+    boqSectionScope === 'period' ? periodBoqSummary : dailyBoqSummary;
 
   const handleCopyPreviousDay = () => {
     const ms = Date.parse(date + 'T00:00:00Z');
@@ -559,6 +590,14 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
           </div>
 
           <div className="no-print flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <button
+              type="button"
+              onClick={() => setSmartImportOpen(true)}
+              className="btn-3d-blue inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-bold sm:min-h-0 sm:flex-none sm:rounded-lg"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Nhập Ảnh / PDF / Zalo</span>
+            </button>
             <button
               type="button"
               onClick={() => {
@@ -2303,39 +2342,109 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
             )}
           </div>
 
-          {/* Aggregated BOQ breakdown for this single day */}
+          {/* Aggregated BOQ breakdown for this single day + auto-running Lũy kế kỳ này */}
           <div>
-            <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-[#55665c]">
-              Tổng hợp chi tiết đầu mục BOQ quy đổi trong ngày ({dailyBoqSummary.length})
-            </h4>
-            <div className="max-h-[340px] overflow-auto rounded-lg border border-[#dfe7e2]">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wide text-[#55665c]">
+                  Tổng hợp BOQ trong ngày &amp; Lũy kế kỳ này ({activeSection6Rows.length} mục)
+                </h4>
+                <p className="text-[11px] text-[#55665c]">
+                  Cột <strong className="text-[#117ba4]">Lũy kế kỳ này</strong> tự động cộng dồn từ
+                  các báo cáo ngày đến {fmtDateVn(date)} ngay khi nhập liệu.
+                </p>
+              </div>
+              <div className="no-print inline-flex rounded-lg border border-[#cfdcd3] bg-[#f4f8f5] p-0.5 text-[11px] font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setBoqSectionScope('today')}
+                  className={`cursor-pointer rounded-md px-2 py-1 transition ${
+                    boqSectionScope === 'today'
+                      ? 'bg-white font-bold text-[#255d28] shadow-xs'
+                      : 'text-[#55665c] hover:text-[#17211b]'
+                  }`}
+                >
+                  Trong ngày ({dailyBoqSummary.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBoqSectionScope('period')}
+                  className={`cursor-pointer rounded-md px-2 py-1 transition ${
+                    boqSectionScope === 'period'
+                      ? 'bg-white font-bold text-[#117ba4] shadow-xs'
+                      : 'text-[#55665c] hover:text-[#17211b]'
+                  }`}
+                >
+                  Cả kỳ ({periodBoqSummary.length})
+                </button>
+              </div>
+            </div>
+
+            <div className="max-h-[380px] overflow-auto rounded-lg border border-[#dfe7e2]">
               <table className="w-full border-collapse bg-white text-xs">
-                <thead>
+                <thead className="sticky top-0 z-10">
                   <tr className="border-b border-[#dfe7e2] bg-[#f0f5f2] text-left font-bold text-[#17211b]">
                     <th className="px-2.5 py-2">STT</th>
-                    <th className="px-2.5 py-2">Đầu mục BOQ</th>
-                    <th className="px-2.5 py-2">ĐV</th>
-                    <th className="px-2.5 py-2 text-right">KL trong ngày</th>
+                    <th className="min-w-[160px] px-2.5 py-2">Đầu mục BOQ</th>
+                    <th className="px-2 py-2">ĐV</th>
+                    <th className="px-2.5 py-2 text-right whitespace-nowrap">KL ngày</th>
+                    <th
+                      className="px-2.5 py-2 text-right whitespace-nowrap text-[#0c5c7c]"
+                      title="Tổng khối lượng các báo cáo ngày ghi nhận từ đầu kỳ đến hết ngày đang mở"
+                    >
+                      Lũy kế kỳ này
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {dailyBoqSummary.length === 0 ? (
+                  {activeSection6Rows.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-3 py-5 text-center text-[#55665c]">
-                        Chưa phát sinh khối lượng BOQ trong ngày {fmtDateVn(date)}.
+                      <td colSpan={5} className="px-3 py-5 text-center text-[#55665c]">
+                        {boqSectionScope === 'today'
+                          ? `Chưa phát sinh khối lượng BOQ trong ngày ${fmtDateVn(date)}.`
+                          : `Chưa phát sinh khối lượng BOQ nào từ đầu kỳ đến ngày ${fmtDateVn(date)}.`}
+                        {boqSectionScope === 'today' && periodBoqSummary.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setBoqSectionScope('period')}
+                            className="ml-1.5 cursor-pointer font-bold text-[#117ba4] underline"
+                          >
+                            Xem {periodBoqSummary.length} mục đã có Lũy kế kỳ này
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ) : (
-                    dailyBoqSummary.map(({ item, qty }) => (
-                      <tr key={item.r} className="border-b border-[#dfe7e2] last:border-b-0">
-                        <td className="px-2.5 py-2 font-mono">{item.stt}</td>
-                        <td className="px-2.5 py-2 font-medium text-[#17211b]">{item.name}</td>
-                        <td className="px-2.5 py-2 text-[#55665c]">{item.unit}</td>
-                        <td className="px-2.5 py-2 text-right font-mono font-bold tabular-nums text-[#28572b]">
-                          {fmtNum(qty)}
-                        </td>
-                      </tr>
-                    ))
+                    activeSection6Rows.map(({ item, qty, periodCum, base, totalCum, adjHd, pct }) => {
+                      const fallbackCum = periodCum || periodCumByR[String(item.r)] || 0;
+                      return (
+                        <tr key={item.r} className="border-b border-[#dfe7e2] last:border-b-0 hover:bg-[#f9fbfa]">
+                          <td className="px-2.5 py-2 font-mono whitespace-nowrap">{item.stt}</td>
+                          <td className="px-2.5 py-2 font-medium text-[#17211b]">
+                            <div>{item.name}</div>
+                            {adjHd > 0 && (
+                              <div className="mt-0.5 text-[10px] text-[#55665c]">
+                                KH sau ĐC: <span className="font-mono">{fmtNum(adjHd)}</span> {item.unit}
+                                {' · '}
+                                Đạt <span className="font-mono font-semibold text-[#255d28]">{fmtNum(pct, 1)}%</span>
+                                {base > 0 && (
+                                  <>
+                                    {' · '}Tổng LK: <span className="font-mono">{fmtNum(totalCum)}</span>
+                                  </>
+                                )}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-2 py-2 whitespace-nowrap text-[#55665c]">{item.unit}</td>
+                          <td className="px-2.5 py-2 text-right font-mono font-bold tabular-nums whitespace-nowrap text-[#28572b]">
+                            {qty > 0 ? fmtNum(qty) : '—'}
+                          </td>
+                          <td className="bg-[#f4fafe] px-2.5 py-2 text-right font-mono font-extrabold tabular-nums whitespace-nowrap text-[#0c5c7c]">
+                            {fmtNum(fallbackCum)}
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>
@@ -2897,6 +3006,228 @@ export const DailyReportTab: React.FC<DailyReportTabProps> = ({
           }
         }}
         onClose={() => setPresetsModalTab(null)}
+      />
+
+      <DailySmartImportModal
+        open={smartImportOpen}
+        project={project}
+        projectName={project.name}
+        currentDate={date}
+        boq={cat.boq}
+        crewPresets={crewPresets}
+        equipmentPresets={equipmentPresets}
+        materialPresets={materialPresets}
+        onToast={onToast}
+        onClose={() => setSmartImportOpen(false)}
+        onApply={(payload: SmartApplyPayload) => {
+          const {
+            targetDate,
+            applyMode,
+            parsed,
+            editedCrews,
+            editedEquipment,
+            editedMaterials,
+            convertedTasks,
+            sections,
+            boqWorks,
+            attachedImages,
+          } = payload;
+          const baseLog = targetDate === date ? log : getDailyLog(project, week, targetDate);
+          const now = Date.now();
+          const validBoqSet = new Set(cat.boq.map((b) => b.r));
+
+          const selectedConverted = sections.boqWorks
+            ? convertedTasks.filter((t) => t.selected)
+            : [];
+          const matchedConverted = selectedConverted.filter(
+            (t) => Object.keys(t.q).length > 0
+          );
+          const unmatchedTaskNotes = selectedConverted
+            .filter((t) => Object.keys(t.q).length === 0)
+            .map((t) => `- ${t.title}${t.note ? ` (${t.note})` : ''}`);
+
+          const matchedBoqWorks = sections.boqWorks
+            ? boqWorks.filter((w) => w.boqRowR > 0 && validBoqSet.has(w.boqRowR) && w.qty > 0)
+            : [];
+          const unmatchedWorkNotes = sections.boqWorks
+            ? boqWorks
+                .filter((w) => !w.boqRowR || !validBoqSet.has(w.boqRowR))
+                .map((w) => `- ${w.title}${w.qty > 0 ? `: ${fmtNum(w.qty, 2)} ${w.unit}` : ''}`)
+            : [];
+
+          const allUnmatched = [...unmatchedTaskNotes, ...unmatchedWorkNotes];
+
+          let nextIssueNote = baseLog.siteIssueNote || '';
+          if (sections.weatherAndMeta && parsed.siteIssueNote.trim()) {
+            nextIssueNote =
+              applyMode === 'replace' || !nextIssueNote.trim()
+                ? parsed.siteIssueNote.trim()
+                : `${nextIssueNote.trim()}\n${parsed.siteIssueNote.trim()}`;
+          } else if (applyMode === 'replace' && sections.weatherAndMeta) {
+            nextIssueNote = '';
+          }
+          if (allUnmatched.length > 0) {
+            const extraBlock = `Công việc bổ sung (từ Ảnh/PDF/Zalo):\n${allUnmatched.join('\n')}`;
+            nextIssueNote = nextIssueNote.trim()
+              ? `${nextIssueNote.trim()}\n${extraBlock}`
+              : extraBlock;
+          }
+
+          const nextCommandStaff =
+            sections.commandStaff && parsed.commandStaff.length > 0
+              ? [
+                  ...(applyMode === 'append' ? baseLog.commandStaff || [] : []),
+                  ...parsed.commandStaff.map((m, idx) => ({
+                    id: `cmd_${now}_${idx}`,
+                    fullName: m.fullName,
+                    role: m.role,
+                  })),
+                ]
+              : baseLog.commandStaff;
+
+          const nextCrews = sections.crews
+            ? [
+                ...(applyMode === 'append' ? baseLog.crews : []),
+                ...editedCrews.map((c, idx) => ({
+                  id: `crew_${now}_${idx}`,
+                  crewName: c.crewName,
+                  planned: c.planned,
+                  actual: c.actual,
+                  workContent: c.workContent,
+                })),
+              ]
+            : baseLog.crews;
+
+          const nextEquipment = sections.equipment
+            ? [
+                ...(applyMode === 'append' ? baseLog.equipment : []),
+                ...editedEquipment.map((eq, idx) => ({
+                  id: `eq_${now}_${idx}`,
+                  machineName: eq.machineName,
+                  count: eq.count,
+                  shiftsOrHours: eq.shiftsOrHours,
+                  unitTime: eq.unitTime,
+                  fuelType: eq.fuelType,
+                  fuelUsed: eq.fuelUsed,
+                  fuelRefilled: eq.fuelRefilled,
+                  note: eq.note,
+                })),
+              ]
+            : baseLog.equipment;
+
+          const nextMaterials = sections.materials
+            ? [
+                ...(applyMode === 'append' ? baseLog.materials || [] : []),
+                ...editedMaterials.map((m, idx) => ({
+                  id: `mat_${now}_${idx}`,
+                  code: m.code,
+                  materialName: m.materialName,
+                  unit: m.unit,
+                  inQty: m.inQty,
+                  usedQty: m.usedQty,
+                  supplierOrNote: m.supplierOrNote,
+                })),
+              ]
+            : baseLog.materials;
+
+          const nextAcceptances =
+            sections.acceptances && parsed.acceptances.length > 0
+              ? [
+                  ...(applyMode === 'append' ? baseLog.acceptances || [] : []),
+                  ...parsed.acceptances.map((a, idx) => ({
+                    id: `acc_${now}_${idx}`,
+                    workName: a.workName,
+                    location: a.location,
+                    completedQty: a.completedQty,
+                    acceptanceTime: a.acceptanceTime,
+                    tvgsPerson: a.tvgsPerson || cat.meta.tvgs || '',
+                    result: a.result,
+                    note: a.note,
+                  })),
+                ]
+              : baseLog.acceptances;
+
+          const timeLabel = new Date().toLocaleTimeString('vi-VN', {
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+          const nextPhotos =
+            sections.attachImages && attachedImages.length > 0
+              ? [
+                  ...(baseLog.photos || []),
+                  ...attachedImages.map((img, idx) => ({
+                    id: `ph_${now}_${idx}`,
+                    dataUrl: img.dataUrl,
+                    caption: img.name || 'Tài liệu / Sổ tay hiện trường',
+                    location: project.name,
+                    takenAt: timeLabel,
+                    source: 'album' as const,
+                  })),
+                ]
+              : baseLog.photos;
+
+          const nextLog: DailyLogSheet = {
+            ...baseLog,
+            date: targetDate,
+            weatherMorning:
+              sections.weatherAndMeta && parsed.weatherMorning
+                ? parsed.weatherMorning
+                : baseLog.weatherMorning,
+            weatherAfternoon:
+              sections.weatherAndMeta && parsed.weatherAfternoon
+                ? parsed.weatherAfternoon
+                : baseLog.weatherAfternoon,
+            temperature:
+              sections.weatherAndMeta && parsed.temperature
+                ? parsed.temperature
+                : baseLog.temperature,
+            weatherNote:
+              sections.weatherAndMeta && parsed.weatherNote
+                ? parsed.weatherNote
+                : baseLog.weatherNote,
+            engineerName:
+              sections.weatherAndMeta && parsed.engineerName
+                ? parsed.engineerName
+                : baseLog.engineerName,
+            siteIssueNote: nextIssueNote,
+            commandStaff: nextCommandStaff,
+            crews: nextCrews,
+            equipment: nextEquipment,
+            materials: nextMaterials,
+            acceptances: nextAcceptances,
+            photos: nextPhotos,
+          };
+
+          onSaveDailyLog(targetDate, nextLog);
+
+          matchedConverted.forEach((ct) => {
+            onAddEntry({
+              date: targetDate,
+              kind: ct.entryKind,
+              title: ct.title,
+              q: ct.q,
+              note: ct.conversionLabel,
+            });
+          });
+
+          matchedBoqWorks.forEach((w) => {
+            onAddEntry({
+              date: targetDate,
+              kind: 'khac',
+              title: w.title || w.boqName || 'Công việc từ Ảnh / PDF / Zalo',
+              q: { [String(w.boqRowR)]: w.qty },
+              note: w.note || 'Tự động trích xuất từ Ảnh / PDF / Zalo',
+            });
+          });
+
+          if (targetDate !== date) {
+            setDate(targetDate);
+          }
+
+          onToast(
+            `Đã điền chính xác dữ liệu & quy đổi BOQ vào Báo cáo ngày ${fmtDateVn(targetDate)}.`
+          );
+        }}
       />
     </div>
   );

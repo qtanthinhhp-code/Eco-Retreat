@@ -66,7 +66,7 @@ export const WeeklyReportTab: React.FC<WeeklyReportTabProps> = ({
   onToast,
 }) => {
   const [sectionView, setSectionView] = useState<WeeklySectionView>('all');
-  const [boqFilter, setBoqFilter] = useState<'active' | 'all'>('active');
+  const [boqFilter, setBoqFilter] = useState<'active' | 'period' | 'all'>('active');
   const [showMaterialsLedger, setShowMaterialsLedger] = useState(false);
 
   // Quick add weekly material state
@@ -89,13 +89,23 @@ export const WeeklyReportTab: React.FC<WeeklyReportTabProps> = ({
   );
 
   const boqRows = useMemo(
-    () => cat.boq.filter((l) => boqFilter === 'all' || (ag.wk[String(l.r)] || 0) > 0),
-    [cat.boq, boqFilter, ag.wk]
+    () =>
+      cat.boq.filter((l) => {
+        if (boqFilter === 'all') return true;
+        if (boqFilter === 'period') return (ag.cum[String(l.r)] || 0) > 0;
+        return (ag.wk[String(l.r)] || 0) > 0;
+      }),
+    [cat.boq, boqFilter, ag.wk, ag.cum]
   );
 
   const activeBoqCount = useMemo(
     () => cat.boq.filter((l) => (ag.wk[String(l.r)] || 0) > 0).length,
     [cat.boq, ag.wk]
+  );
+
+  const periodBoqCount = useMemo(
+    () => cat.boq.filter((l) => (ag.cum[String(l.r)] || 0) > 0).length,
+    [cat.boq, ag.cum]
   );
 
   const laborPct =
@@ -739,10 +749,11 @@ export const WeeklyReportTab: React.FC<WeeklyReportTabProps> = ({
             <div className="no-print flex flex-wrap items-center gap-2">
               <select
                 value={boqFilter}
-                onChange={(e) => setBoqFilter(e.target.value as 'active' | 'all')}
+                onChange={(e) => setBoqFilter(e.target.value as 'active' | 'period' | 'all')}
                 className="rounded-lg border border-[#cfdcd3] bg-white px-2.5 py-1.5 text-xs font-semibold outline-none"
               >
                 <option value="active">Chỉ đầu mục có KL tuần ({activeBoqCount})</option>
+                <option value="period">Đầu mục đã có Lũy kế kỳ này ({periodBoqCount})</option>
                 <option value="all">Toàn bộ bảng BOQ ({cat.boq.length})</option>
               </select>
               <button
@@ -779,23 +790,35 @@ export const WeeklyReportTab: React.FC<WeeklyReportTabProps> = ({
                       {d}
                     </th>
                   ))}
-                  <th className="px-2.5 py-2.5 text-right">KL tuần</th>
-                  <th className="px-2.5 py-2.5 text-right">Lũy kế</th>
-                  <th className="px-2.5 py-2.5 text-right">% Sau ĐC</th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">KL tuần</th>
+                  <th
+                    className="px-2.5 py-2.5 text-right whitespace-nowrap text-[#0c5c7c]"
+                    title="Tổng khối lượng các báo cáo ngày ghi nhận từ đầu kỳ đến cuối tuần đang xem"
+                  >
+                    Lũy kế kỳ này
+                  </th>
+                  <th
+                    className="px-2.5 py-2.5 text-right whitespace-nowrap"
+                    title="Tổng lũy kế = Đã thực hiện (hồ sơ) + Lũy kế kỳ này"
+                  >
+                    Tổng lũy kế
+                  </th>
+                  <th className="px-2.5 py-2.5 text-right whitespace-nowrap">% Sau ĐC</th>
                 </tr>
               </thead>
               <tbody>
                 {boqRows.length === 0 ? (
                   <tr>
-                    <td colSpan={16} className="px-3 py-6 text-center text-[#55665c]">
+                    <td colSpan={17} className="px-3 py-6 text-center text-[#55665c]">
                       Tuần {week} chưa ghi nhận khối lượng BOQ nào từ Báo cáo ngày.
                     </td>
                   </tr>
                 ) : (
                   boqRows.map((l) => {
                     const w = ag.wk[String(l.r)] || 0;
+                    const periodCum = ag.cum[String(l.r)] || 0;
                     const base = (l.prev || 0) + (l.cur || 0);
-                    const cum = base + (ag.cum[String(l.r)] || 0);
+                    const cum = base + periodCum;
                     const vq = Number(l.varQty) || 0;
                     const adjHd = Math.max(0, (l.hd || 0) + vq);
                     const d = ag.days[String(l.r)] || [0, 0, 0, 0, 0, 0, 0];
@@ -830,7 +853,10 @@ export const WeeklyReportTab: React.FC<WeeklyReportTabProps> = ({
                         <td className="px-2.5 py-2 text-right font-mono font-bold tabular-nums text-[#255d28]">
                           {fmtNum(w)}
                         </td>
-                        <td className="px-2.5 py-2 text-right font-mono tabular-nums">
+                        <td className="bg-[#f4fafe] px-2.5 py-2 text-right font-mono font-extrabold tabular-nums text-[#0c5c7c]">
+                          {fmtNum(periodCum)}
+                        </td>
+                        <td className="px-2.5 py-2 text-right font-mono font-semibold tabular-nums">
                           {fmtNum(cum)}
                         </td>
                         <td className="px-2.5 py-2 text-right font-mono tabular-nums">

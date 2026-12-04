@@ -65,14 +65,25 @@ export function exportDailyExcel(project: Project, week: string, date: string) {
   const dailyEntries = (project.entries || []).filter((e) => e.date === date);
 
   const totalsByR: Record<string, number> = {};
-  dailyEntries.forEach((e) => {
+  const totalsUpToDate: Record<string, number> = {};
+  (project.entries || []).forEach((e) => {
+    if (!e.date || e.date > date) return;
+    const isToday = e.date === date;
     Object.entries(e.q || {}).forEach(([rKey, val]) => {
-      totalsByR[rKey] = (totalsByR[rKey] || 0) + (Number(val) || 0);
+      const v = Number(val) || 0;
+      totalsUpToDate[rKey] = (totalsUpToDate[rKey] || 0) + v;
+      if (isToday) {
+        totalsByR[rKey] = (totalsByR[rKey] || 0) + v;
+      }
     });
   });
   const dailyBoqSummary = cat.boq
     .filter((item) => (totalsByR[String(item.r)] || 0) > 0)
-    .map((item) => ({ item, qty: totalsByR[String(item.r)] || 0 }));
+    .map((item) => ({
+      item,
+      qty: totalsByR[String(item.r)] || 0,
+      periodCum: totalsUpToDate[String(item.r)] || 0,
+    }));
 
   const totalPlanned = log.crews.reduce((s, c) => s + (Number(c.planned) || 0), 0);
   const totalActual = log.crews.reduce((s, c) => s + (Number(c.actual) || 0), 0);
@@ -214,24 +225,26 @@ export function exportDailyExcel(project: Project, week: string, date: string) {
     </table>
 
     <table>
-      <tr><td colspan="4" class="subhead">3. TỔNG HỢP KHỐI LƯỢNG BOQ QUY ĐỔI TRONG NGÀY</td></tr>
+      <tr><td colspan="5" class="subhead">3. TỔNG HỢP KHỐI LƯỢNG BOQ QUY ĐỔI TRONG NGÀY &amp; LŨY KẾ KỲ NÀY</td></tr>
       <tr>
         <th>STT BOQ</th>
         <th>Tên đầu mục BOQ</th>
         <th>Đơn vị</th>
         <th class="num">Khối lượng ngày</th>
+        <th class="num">Lũy kế kỳ này</th>
       </tr>
       ${
         dailyBoqSummary.length === 0
-          ? '<tr><td colspan="4" class="center">Chưa phát sinh khối lượng BOQ trong ngày</td></tr>'
+          ? '<tr><td colspan="5" class="center">Chưa phát sinh khối lượng BOQ trong ngày</td></tr>'
           : dailyBoqSummary
               .map(
-                ({ item, qty }) => `
+                ({ item, qty, periodCum }) => `
         <tr>
           <td>${escHtml(item.stt)}</td>
           <td>${escHtml(item.name)}</td>
           <td>${escHtml(item.unit)}</td>
           <td class="num">${qty.toFixed(3)}</td>
+          <td class="num">${periodCum.toFixed(3)}</td>
         </tr>`
               )
               .join('')
@@ -314,15 +327,15 @@ export function exportWeeklyExcel(project: Project, week: string) {
 
   const body = `
     <table>
-      <tr><td colspan="17" class="title">CÔNG TY TNHH HÀ XANH HOUSE — BÁO CÁO TUẦN CÔNG TRƯỜNG</td></tr>
-      <tr><td colspan="17" class="subtitle">Dự án: <b>${escHtml(project.name)}</b> | Tuần: <b>${escHtml(week)}</b> (${escHtml(fmtDateVn(startStr))} → ${escHtml(fmtDateVn(endStr))}) | Đã lập nhật ký: <b>${dailySummary.savedDayCount}/7</b> ngày | Chủ đầu tư: ${escHtml(cat.meta.cdt || '—')}</td></tr>
+      <tr><td colspan="18" class="title">CÔNG TY TNHH HÀ XANH HOUSE — BÁO CÁO TUẦN CÔNG TRƯỜNG</td></tr>
+      <tr><td colspan="18" class="subtitle">Dự án: <b>${escHtml(project.name)}</b> | Tuần: <b>${escHtml(week)}</b> (${escHtml(fmtDateVn(startStr))} → ${escHtml(fmtDateVn(endStr))}) | Đã lập nhật ký: <b>${dailySummary.savedDayCount}/7</b> ngày | Chủ đầu tư: ${escHtml(cat.meta.cdt || '—')}</td></tr>
       <tr>
-        <td colspan="5"><b>Nhân công tuần (TT/KH):</b> ${totalActual} / ${totalPlanned} người</td>
+        <td colspan="6"><b>Nhân công tuần (TT/KH):</b> ${totalActual} / ${totalPlanned} người</td>
         <td colspan="6"><b>Nhiên liệu tuần:</b> Dầu DO ${fmtNum(doUsed, 1)} L · Xăng ${fmtNum(gasUsed, 1)} L · Điện ${fmtNum(elecUsed, 1)} kWh</td>
         <td colspan="6"><b>Tiến độ:</b> ${escHtml(schedule.status)}${schedule.extensionDays > 0 ? ` (Gia hạn +${schedule.extensionDays} ngày → ${escHtml(fmtDateVn(schedule.extendedEndDate))})` : ''} | <b>An toàn:</b> ${escHtml(bundle.safety.rating)}</td>
       </tr>
       <tr>
-        <td colspan="17"><b>Tổng hợp phát sinh BOQ:</b> ${varStats.changedCount} đầu mục biến động · Giá trị phát sinh ròng: <b>${escHtml(fmtVnd(varStats.variationTotal))}</b> · Giá trị sau ĐC: <b>${escHtml(fmtVnd(varStats.adjustedTotal))}</b></td>
+        <td colspan="18"><b>Tổng hợp phát sinh BOQ:</b> ${varStats.changedCount} đầu mục biến động · Giá trị phát sinh ròng: <b>${escHtml(fmtVnd(varStats.variationTotal))}</b> · Giá trị sau ĐC: <b>${escHtml(fmtVnd(varStats.adjustedTotal))}</b></td>
       </tr>
     </table>
 
@@ -431,7 +444,7 @@ export function exportWeeklyExcel(project: Project, week: string) {
     </table>
 
     <table>
-      <tr><td colspan="17" class="subhead">2. KHỐI LƯỢNG &amp; QUY ĐỔI BOQ TUẦN ${escHtml(week)} (${activeBoq.length} đầu mục phát sinh)</td></tr>
+      <tr><td colspan="18" class="subhead">2. KHỐI LƯỢNG &amp; QUY ĐỔI BOQ TUẦN ${escHtml(week)} (${activeBoq.length} đầu mục phát sinh)</td></tr>
       <tr>
         <th>STT</th>
         <th>Đầu mục công việc</th>
@@ -442,14 +455,16 @@ export function exportWeeklyExcel(project: Project, week: string) {
         <th class="num">GT Phát sinh</th>
         ${DAY_LABELS.map((d) => `<th class="num">${d}</th>`).join('')}
         <th class="num">KL tuần</th>
-        <th class="num">Lũy kế</th>
+        <th class="num">Lũy kế kỳ này</th>
+        <th class="num">Tổng lũy kế</th>
         <th class="num">% Sau ĐC</th>
       </tr>
       ${boqToExport
         .map((l) => {
           const w = ag.wk[String(l.r)] || 0;
+          const periodCum = ag.cum[String(l.r)] || 0;
           const base = (l.prev || 0) + (l.cur || 0);
-          const cum = base + (ag.cum[String(l.r)] || 0);
+          const cum = base + periodCum;
           const vq = Number(l.varQty) || 0;
           const adjHd = Math.max(0, (l.hd || 0) + vq);
           const varAmt = getBoqItemVariationAmount(l);
@@ -466,6 +481,7 @@ export function exportWeeklyExcel(project: Project, week: string) {
           <td class="num">${varAmt ? Math.round(varAmt) : ''}</td>
           ${d.map((val) => `<td class="num">${val ? val.toFixed(2) : ''}</td>`).join('')}
           <td class="num">${w.toFixed(2)}</td>
+          <td class="num">${periodCum.toFixed(2)}</td>
           <td class="num">${cum.toFixed(2)}</td>
           <td class="num">${pct.toFixed(1)}%</td>
         </tr>`;

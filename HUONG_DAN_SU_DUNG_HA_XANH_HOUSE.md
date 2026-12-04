@@ -95,69 +95,54 @@ Sau khi mở đúng đường link trên bằng trình duyệt chuẩn, bạn c�
 ## 5. Hướng dẫn chi tiết từng Tab chức năng
 
 ### Tab 1: `1. Tổng quan`
-- **6 thẻ KPI nhanh:** Xem tức thời quân số tuần (Thực tế/Kế hoạch), số ngày đã báo cáo & dầu DO tiêu thụ, số đầu mục BOQ có khối lượng, tỷ lệ nghiệm thu đạt, số ảnh hiện trường và đánh giá an toàn.
-- **Tiến độ thi công & Gia hạn hợp đồng:** Bấm **Cập nhật tiến độ / Gia hạn** để:
-  - Sửa ngày khởi công, ngày hoàn thành theo hợp đồng, số ngày gia hạn, % tiến độ thực tế và trạng thái thi công.
-  - Thêm các đợt **phụ lục gia hạn** (số văn bản, số ngày gia hạn, lý do).
-  - Cập nhật tiến độ chi tiết theo từng hạng mục công việc.
-- **Giá trị & Khối lượng phát sinh so với BOQ HĐ:** Bấm **Cập nhật phát sinh BOQ** để:
-  - Điều chỉnh khối lượng phát sinh tăng/giảm (`+/-`), đơn giá hoặc nhập trực tiếp giá trị phát sinh cho từng đầu mục.
-  - Thêm **đầu mục phát sinh ngoài hợp đồng**.
-  - Lọc nhanh theo `Tất cả`, `Có phát sinh`, `PS Tăng`, `PS Giảm`, `Ngoài HĐ`.
-- **Thông tin dự án & hợp đồng thi công:** Bấm **Chỉnh sửa thông tin dự án** để cập nhật tên dự án, gói thầu/công trình, địa điểm, chủ đầu tư, tư vấn giám sát (TVGS), nhà thầu, số hợp đồng và ngày ký.
-- **Quản lý dự án & Khôi phục dữ liệu:** Chứa các nút **Khôi phục dữ liệu theo mốc thời gian**, **Nhân bản dự án hiện tại**, **Xóa dự án này**, **Khôi phục dữ liệu mẫu ban đầu**.
+- **Phối cảnh & Giá trị thực hiện đến ngày hiện tại:** Hiển thị phối cảnh dự án Eco Retreat, **tổng chi phí thực hiện đầu vào** (tính chi tiết tiền nhân công, tiền nhiên liệu và tiền nhập vật tư kèm số ngày & số tuần phát sinh thực tế), tổng số ngày đã báo cáo, sản lượng nhân công/ca máy và **tổng số tiền dự kiến thanh toán theo BOQ** tương ứng sản lượng hiện tại.
+- **Cài đặt đơn giá chi phí:** Bấm **Cài đặt đơn giá nhân công / NL / VT** để điều chỉnh đơn giá nhân công/ngày, dầu DO, xăng, điện và đơn giá từng loại vật tư.
+- **AI Nhập Excel / PDF Tiến độ:** Bấm **AI Nhập Excel / PDF Tiến độ** để tải file `.xlsx`, `.csv`, `.pdf` hoặc ảnh tiến độ cập nhật — AI tự động đối chiếu, cập nhật khối lượng lũy kế BOQ, phát sinh và mốc tiến độ mới.
+- **Tiến độ thi công & Gia hạn hợp đồng:** Bấm **Cập nhật tiến độ / Gia hạn** để sửa ngày khởi công, phụ lục gia hạn và tiến độ từng hạng mục.
+- **Giá trị & Khối lượng phát sinh so với BOQ HĐ:** Bấm **Cập nhật đơn giá & phát sinh BOQ** để điều chỉnh khối lượng phát sinh (`+/-`), đơn giá hoặc thêm đầu mục ngoài hợp đồng.
+- **Thông tin dự án & Khôi phục dữ liệu:** Chỉnh sửa thông tin hợp đồng, **Khôi phục dữ liệu theo mốc thời gian**, nhân bản/xóa dự án hoặc khôi phục dữ liệu mẫu ban đầu.
 
 ---
 
 ### Tab 2: `2. Báo cáo ngày` (Kỹ sư hiện trường sử dụng hằng ngày)
 
-Thanh đầu ngày cho phép chọn nhanh **T2 → CN** trong tuần, bấm **Hôm nay** hoặc chọn bất kỳ ngày nào trên lịch; kèm các nút thao tác nhanh: **Chụp ảnh**, **Chép nhân công & máy hôm qua** (sao chép cả Ban chỉ huy, nhân công, máy và vật tư), **Xuất Excel ngày**, **In PDF / Máy in WiFi**.  
+Thanh đầu ngày cho phép chọn nhanh **T2 → CN** trong tuần, bấm **Hôm nay** hoặc chọn bất kỳ ngày nào trên lịch; kèm các nút thao tác nhanh: **Nhập Ảnh / PDF / Zalo (AI)**, **Chụp ảnh**, **Chép nhân công & máy hôm qua**, **Xuất Excel ngày**, **In PDF / Máy in WiFi**.  
 *(Trên điện thoại có thanh lọc từng mục: `Tất cả`, `Thời tiết & Quân`, `Máy & Dầu`, `Vật tư`, `Khối lượng BOQ`, `Nghiệm thu`, `Ảnh` để thao tác gọn hơn.)*
+
+#### Nút AI Nhập Ảnh / PDF / Zalo (Điền báo cáo tự động)
+- Bấm **Nhập Ảnh / PDF / Zalo** để tải ảnh chụp sổ tay viết tay, file PDF báo cáo hiện trường hoặc dán tin nhắn Zalo của kỹ sư.
+- AI phân tích chính xác số lượng nhân công, loại máy thi công thực tế (không tự thêm máy không dùng hoặc ghi `= 0`), vật tư nhập/sử dụng và **tự động quy đổi** mô tả ngắn gọn của kỹ sư sang đúng các đầu mục BOQ trước khi điền vào báo cáo ngày.
 
 #### Mục 1 — Thời tiết & Điều kiện thi công
 - Chọn thời tiết **Sáng / Chiều**, nhập nhiệt độ/gió, tên kỹ sư lập báo cáo và ghi chú ảnh hưởng tiến độ (nếu có).
 
 #### Mục 2 — Ban chỉ huy & Nhân công hiện trường theo tổ / đội
 - **Phần Ban chỉ huy công trường trong ngày:**
-  - Nhập/chỉnh sửa danh sách cán bộ **Ban chỉ huy** trực tiếp tại công trường gồm **Họ và tên** và **Chức vụ** (gợi ý sẵn các chức danh như *Chỉ huy trưởng*, *Chỉ huy phó*, *Kỹ sư hiện trường*, *Kỹ sư QS / Hồ sơ*, *Cán bộ An toàn (HSE)*, *Thủ kho / Vật tư*, *Kỹ sư Trắc đạc*).
-  - Bấm **Thêm cán bộ BCH** để thêm người, **Nạp từ đầu vào** để lấy lại danh sách Ban chỉ huy mặc định của dự án, hoặc bấm **Chép nhân công & máy hôm qua** để sao chép cả Ban chỉ huy, tổ nhân công, máy móc và vật tư từ ngày hôm trước.
-  - Họ tên của **Chỉ huy trưởng** sẽ tự động được điền vào phần chữ ký cuối trang khi in báo cáo PDF và đưa vào bảng **1A. BAN CHỈ HUY CÔNG TRƯỜNG TRONG NGÀY** khi xuất Excel ngày.
+  - Nhập/chỉnh sửa danh sách cán bộ **Ban chỉ huy** trực tiếp tại công trường gồm **Họ và tên** và **Chức vụ** (*Chỉ huy trưởng*, *Chỉ huy phó*, *Kỹ sư hiện trường*, *Kỹ sư QS / Hồ sơ*, *Cán bộ An toàn (HSE)*, *Thủ kho / Vật tư*, *Kỹ sư Trắc đạc*).
+  - Bấm **Thêm cán bộ BCH**, **Nạp từ đầu vào**, hoặc **Chép nhân công & máy hôm qua**. Họ tên **Chỉ huy trưởng** tự điền vào chữ ký khi in PDF và xuất Excel.
 - **Phần Nhân công hiện trường theo tổ / đội:**
-  - Bấm **Thêm tổ** để chọn nhanh các tổ/đội có sẵn, hoặc bấm **Tự nhập** để thêm tổ ngoài danh sách.
-  - Nhập số lượng **Kế hoạch / Thực tế** (trên điện thoại có nút `+ / -` tiện bấm nhanh) và nội dung công việc trong ngày.
-- **Chỉnh sửa danh mục đầu vào (`Chỉnh sửa đầu vào`):** Bấm **Chỉnh sửa đầu vào** (mở tab *Nhân công đầu vào*) để thiết lập sẵn cả **Ban chỉ huy công trường đầu vào (Họ tên, Chức vụ)** lẫn **Danh mục tổ/đội nhân công đầu vào** (tên tổ, số quân mặc định, nội dung việc mặc định). Có thể chọn **Lưu & Áp dụng cho ngày đang mở** để cập nhật thẳng vào ngày hiện tại.
+  - Bấm **Thêm tổ** hoặc **Tự nhập**, điền quân số **Kế hoạch / Thực tế** và nội dung công việc.
+- **Chỉnh sửa danh mục đầu vào (`Chỉnh sửa đầu vào`):** Thiết lập sẵn danh mục **Ban chỉ huy**, **Tổ nhân công**, **Máy móc** và **Vật tư** mặc định cho toàn dự án.
 
 #### Mục 3 — Máy thi công & Nhiên liệu tiêu thụ
-- Bấm **Thêm máy** để chọn từ danh mục máy hoặc **Tự nhập**.
-- Nhập **SL máy**, **thời lượng (ca/giờ)**, **nhiên liệu tiêu thụ** và **cấp mới** — hệ thống tự tính định mức tiêu thụ thực tế.
-- **Chỉnh sửa danh mục máy móc & định mức đầu vào:** Bấm **Chỉnh sửa đầu vào** (mở tab *Máy móc & Thiết bị đầu vào*) để thiết lập sẵn tên máy, SL mặc định, thời lượng mặc định, loại nhiên liệu (`Dầu DO`, `Xăng`, `Điện`, `Không dùng`), định mức tiêu thụ trên ca/giờ và ghi chú trước khi chọn vào báo cáo.
+- Bấm **Thêm máy** hoặc **Tự nhập**, điền **SL máy**, **thời lượng (ca/giờ)**, **nhiên liệu tiêu thụ** và **cấp mới** — hệ thống tự tính định mức tiêu thụ thực tế.
 
 #### Mục 4 — Vật tư nhập & sử dụng trong ngày
-- Bấm **Thêm vật tư** để chọn nhanh từ danh mục **Vật tư đầu vào** (Cát đen, Đá dăm CPĐD, Đá 1×2, Bê tông thương phẩm, Xi măng, Thép, Ống cống, Ống nhựa, Bó vỉa/Gạch block, Bê tông nhựa nóng...) hoặc bấm **Tự nhập** để thêm dòng vật tư mới.
-- Nhập **Mã VT**, **Tên vật tư / Quy cách**, **Đơn vị**, số lượng **Nhập về ngày**, số lượng **Sử dụng ngày** và **Nguồn cấp / Ghi chú**.
-- **Chỉnh sửa danh mục vật tư đầu vào:** Bấm **Chỉnh sửa đầu vào** (chuyển sang tab *Vật tư đầu vào*) để thiết lập sẵn mã vật tư, tên, đơn vị, số lượng nhập/dùng mặc định và nguồn cung cấp cho toàn công trình trước khi chọn vào báo cáo ngày. Dữ liệu vật tư hằng ngày tự động cộng dồn sang Tab 3 (`3. Báo cáo tuần`) và file **Excel ngày/tuần**.
+- Chọn nhanh từ danh mục **Vật tư đầu vào** hoặc bấm **Tự nhập**; nhập **Mã VT**, **Tên vật tư / Quy cách**, **Đơn vị**, **Nhập về ngày**, **Sử dụng ngày** và **Nguồn cấp / Ghi chú**. Dữ liệu tự động cộng vào Tổng quan chi phí vật tư, Báo cáo tuần và Excel ngày/tuần.
 
 #### Mục 5 — Nhập khối lượng hiện trường & Quy đổi chi tiết đầu mục BOQ
-- Chọn 1 trong 6 nhóm công tác phù hợp:
-  1. `Lắp đặt cống thoát nước`
-  2. `Hố ga thoát nước mưa`
-  3. `Thoát nước thải`
-  4. `Kết cấu đường giao thông`
-  5. `Vỉa hè & Bó vỉa`
-  6. `Đầu mục BOQ khác`
-- Nhập kích thước/thông số thi công thực tế ngoài hiện trường (chiều dài, số lượng, cao độ, lớp kết cấu...). Hệ thống tự động quy đổi thành các dòng công việc BOQ tương ứng và cho phép **chỉnh sửa trực tiếp từng con số quy đổi** trước khi bấm **Ghi nhận**.
+- Chọn 1 trong 6 nhóm công tác: `Lắp đặt cống thoát nước`, `Hố ga thoát nước mưa`, `Thoát nước thải`, `Kết cấu đường giao thông`, `Vỉa hè & Bó vỉa`, `Đầu mục BOQ khác`.
+- Nhập kích thước/thông số thực tế ngoài hiện trường — hệ thống tự động quy đổi thành các dòng BOQ và cho phép chỉnh sửa từng con số trước khi bấm **Ghi nhận**.
 
-#### Mục 6 — Tổng hợp công việc & Khối lượng BOQ thực hiện trong ngày
-- Xem lại toàn bộ phiếu khối lượng đã ghi trong ngày, có thể sửa mô tả hoặc xóa phiếu nhập nhầm.
-- Bảng bên dưới tự cộng dồn khối lượng quy đổi theo từng đầu mục BOQ trong ngày đó.
+#### Mục 6 — Tổng hợp công việc & Khối lượng BOQ thực hiện trong ngày (Tự động chạy Lũy kế kỳ này)
+- Xem lại toàn bộ phiếu khối lượng đã ghi trong ngày (sửa mô tả hoặc xóa phiếu nhập nhầm).
+- Bảng tổng hợp bên dưới hiển thị **KL ngày** và cột **Lũy kế kỳ này** **tự động cộng dồn ngay lập tức** từ tất cả báo cáo ngày đã nhập đến ngày đang mở (kèm nút chuyển nhanh giữa **Trong ngày** và **Cả kỳ**, hiển thị % đạt kế hoạch sau điều chỉnh và xuất cùng file **Excel ngày**).
 
 #### Mục 7 — Nghiệm thu công việc hoàn thành
-- Bấm **Lấy từ phiếu KL ngày** để tự động đưa các công việc vừa thi công vào danh sách nghiệm thu, hoặc bấm **Thêm mục nghiệm thu** để tự nhập.
-- Chọn kết quả (`Đạt - Nghiệm thu`, `Đạt có điều kiện`, `Đang chờ TVGS`, `Chưa đạt - Làm lại`), điền tên TVGS kiểm tra, giờ và vị trí/lý trình.
-- Bấm **NT tuần** (trên từng dòng) hoặc **Đưa vào bảng Nghiệm thu tuần** để chuyển các mục đã nghiệm thu sang **Tab 5 (`5. Nghiệm thu & Hồ sơ`)**.
+- Bấm **Lấy từ phiếu KL ngày** hoặc **Thêm mục nghiệm thu**, chọn kết quả (`Đạt - Nghiệm thu`, `Đạt có điều kiện`, `Đang chờ TVGS`, `Chưa đạt - Làm lại`), điền TVGS/giờ/lý trình và bấm **NT tuần** để đẩy sang Tab 5.
 
 #### Mục 8 — Hình chụp công trình hiện trường
-- Bấm **Chụp ảnh** (mở camera điện thoại) hoặc tải ảnh từ thư viện, nhập chú thích lý trình/hạng mục. Có thể đẩy ảnh sang thư viện ảnh tuần ở Tab 6.
+- Bấm **Chụp ảnh** hoặc tải ảnh từ thư viện, nhập chú thích lý trình/hạng mục và đồng bộ sang Tab 6.
 
 #### Mục 9 — Tồn tại, vướng mắc & Kiến nghị hiện trường trong ngày
 - Ghi nhận các vướng mắc mặt bằng, vật tư, kỹ thuật hoặc đề xuất xử lý phát sinh trong ngày.
@@ -166,22 +151,19 @@ Thanh đầu ngày cho phép chọn nhanh **T2 → CN** trong tuần, bấm **H�
 
 ### Tab 3: `3. Báo cáo tuần`
 - **Tự động tổng hợp từ 7 ngày Báo cáo ngày trong tuần:**
-  - Bảng Thời tiết & Nhân lực từ **T2 → CN** (bấm **Mở ngày** ở bất kỳ ngày nào để nhảy về sửa trực tiếp ngày đó).
-  - Tổng hợp Máy thi công & Nhiên liệu tuần và bảng **2B. Tổng hợp Vật tư nhập & sử dụng trong tuần từ Báo cáo ngày** (kèm mục mở rộng **Vật tư nhập tuần** để bổ sung nhanh nếu cần).
-  - Tổng hợp Khối lượng BOQ thực hiện trong tuần.
+  - Bảng Thời tiết & Nhân lực từ **T2 → CN** (bấm **Mở ngày** để nhảy về sửa trực tiếp ngày đó).
+  - Tổng hợp Máy thi công & Nhiên liệu tuần và bảng **2B. Tổng hợp Vật tư nhập & sử dụng trong tuần từ Báo cáo ngày** (kèm mục mở rộng **Vật tư nhập tuần**).
+  - Bảng **Tổng hợp Khối lượng BOQ tuần** hiển thị đầy đủ: `KL HĐ`, `Phát sinh`, `KL sau ĐC`, chi tiết `T2–CN`, `KL tuần`, cột **Lũy kế kỳ này** (tự động đồng bộ với Mục 6 Báo cáo ngày), **Tổng lũy kế** và **% Sau ĐC**; hỗ trợ lọc theo *Chỉ đầu mục có KL tuần*, *Đầu mục đã có Lũy kế kỳ này* hoặc *Toàn bộ bảng BOQ*.
   - Tổng hợp các mục Nghiệm thu, Hình ảnh và Vướng mắc từ các Báo cáo ngày (có nút **Đưa tất cả vào Tab Nghiệm thu**).
 - Các nút thao tác chính: **Đồng bộ từ Báo cáo ngày**, **Xuất Excel tuần**, **In PDF / Máy in WiFi**, **CSV BOQ**, **Mở bảng BOQ đầy đủ**.
 
 ---
 
 ### Tab 4: `4. Khối lượng & Quy đổi BOQ`
-- Theo dõi toàn bộ bảng khối lượng BOQ hợp đồng và thực tế thi công của dự án:
-  - Các cột theo dõi: **KL HĐ**, **Phát sinh (+/-)**, **KL sau ĐC**, **GT phát sinh**, **Đã TH (hồ sơ)**, chi tiết **T2–CN**, **KL tuần**, **Lũy kế**, **% Sau ĐC**.
+- **AI Nhập Excel / PDF Tiến độ:** Tải file tiến độ `.xlsx`, `.csv`, `.pdf` hoặc ảnh bảng khối lượng để AI tự động cập nhật khối lượng BOQ, phát sinh và mốc tiến độ.
+- Theo dõi toàn bộ bảng khối lượng BOQ hợp đồng và thực tế thi công của dự án (**KL HĐ**, **Phát sinh (+/-)**, **KL sau ĐC**, **GT phát sinh**, **Đã TH (hồ sơ)**, **T2–CN**, **KL tuần**, **Lũy kế**, **% Sau ĐC**).
 - **Tìm kiếm & Lọc:** Tìm theo mã/tên đầu mục hoặc lọc theo `Tất cả`, `Chỉ dòng có KL trong tuần`, `Chỉ dòng có phát sinh so với BOQ HĐ` hoặc theo từng nhóm công tác.
-- **Thao tác nhanh trên từng dòng:**
-  - Bấm **+ Ngày** để nhảy thẳng sang Tab 2 (mục `Đầu mục BOQ khác`) với đúng đầu mục BOQ đó đã được chọn sẵn.
-  - Dùng nút **Sửa** hoặc **Xóa** khi cần điều chỉnh đầu mục.
-- Thanh công cụ đầu bảng có nút **Cập nhật phát sinh BOQ** và **Thêm đầu mục BOQ mới**.
+- **Thao tác nhanh trên từng dòng:** Bấm **+ Ngày** để nhảy thẳng sang Tab 2 với đúng đầu mục BOQ đó đã được chọn sẵn; dùng **Sửa** hoặc **Xóa** khi cần điều chỉnh.
 
 ---
 

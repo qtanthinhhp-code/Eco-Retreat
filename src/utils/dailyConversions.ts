@@ -1,9 +1,11 @@
 import type {
+  AiParsedFieldTask,
   BoqItem,
   CommandStaffMember,
   ComputedBoqRow,
   CongCalcOverride,
   DailyAcceptanceItem,
+  DailyEntryKind,
   DailyEquipmentLog,
   DailyLaborCrew,
   DailyLogSheet,
@@ -27,6 +29,7 @@ import {
   dmy,
   findLine,
   fmtNum,
+  gaRows,
   getCat,
   getProjectSchedule,
   getWeekBundle,
@@ -1678,5 +1681,347 @@ export function computeProjectToDateSummary(
     boqDoneAndPricedCount,
     boqTotalItemCount: cat.boq.length,
     costConfig,
+  };
+}
+
+// ===== QUY ĐỔI TỰ ĐỘNG BÁO CÁO ĐƠN GIẢN CỦA KỸ SƯ SANG BOQ CHI TIẾT =====
+export interface ConvertedAiFieldTaskResult {
+  entryKind: DailyEntryKind;
+  title: string;
+  note: string;
+  conversionLabel: string;
+  rows: ComputedBoqRow[];
+  q: Record<string, number>;
+}
+
+function snapCongDiameter(mm: number): CongDiameter {
+  if (mm <= 0) return 600;
+  let best: CongDiameter = 400;
+  let bestDiff = Infinity;
+  for (const d of CONG_DIAMETERS) {
+    const diff = Math.abs(d - mm);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = d;
+    }
+  }
+  return best;
+}
+
+function scoreKeywordMatch(haystack: string, needle: string): number {
+  const tokens = needle
+    .toLowerCase()
+    .split(/[^a-z0-9àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]+/i)
+    .filter((t) => t.length >= 2);
+  if (tokens.length === 0) return 0;
+  const low = haystack.toLowerCase();
+  let score = 0;
+  tokens.forEach((t) => {
+    if (low.includes(t)) score++;
+  });
+  return score;
+}
+
+export function convertAiFieldTaskToBoqRows(
+  project: Project,
+  task: AiParsedFieldTask
+): ConvertedAiFieldTaskResult {
+  const cat = getCat(project);
+  const hint = `${task.title} ${task.tuyenHint} ${task.note}`.trim();
+
+  const finalize = (
+    entryKind: DailyEntryKind,
+    conversionLabel: string,
+    rawRows: ComputedBoqRow[]
+  ): ConvertedAiFieldTaskResult => {
+    const q: Record<string, number> = {};
+    const validRows = rawRows.filter((r) => !r.info && r.ln && r.v > 0);
+    validRows.forEach((r) => {
+      if (!r.ln) return;
+      const key = String(r.ln.r);
+      q[key] = (q[key] || 0) + Number(r.v.toFixed(3));
+    });
+    return {
+      entryKind,
+      title: task.title || conversionLabel,
+      note: task.note || conversionLabel,
+      conversionLabel,
+      rows: validRows,
+      q,
+    };
+  };
+
+  if (task.kind === 'cong') {
+    const D = snapCongDiameter(task.diameterMm);
+    const pieceLen = task.pieceLengthM > 0 ? task.pieceLengthM : 2.5;
+    const netLen =
+      task.lengthM > 0
+        ? task.lengthM
+        : task.segmentsOrCount > 0
+          ? task.segmentsOrCount * pieceLen
+          : task.directQty > 0
+            ? task.directQty
+            : 0;
+    if (netLen > 0) {
+      const candidates = cat.cong.filter((s) => s.D === D);
+      let matchedSeg = candidates[0];
+      if (candidates.length > 1 && task.tuyenHint) {
+        let bestScore = -1;
+        candidates.forEach((s) => {
+          const sc = scoreKeywordMatch(`${s.tuyen} ${s.tu} ${s.den}`, task.tuyenHint);
+          if (sc > bestScore) {
+            bestScore = sc;
+            matchedSeg = s;
+          }
+        });
+      }
+      const baseOvr = getDefaultCongOverrideByD(D, netLen, 0);
+      const ovr: CongCalcOverride = matchedSeg
+        ? {
+            lt: netLen,
+            tru: 0,
+            zg1: matchedSeg.zg1 ?? baseOvr.zg1,
+            zg2: matchedSeg.zg2 ?? baseOvr.zg2,
+            zd1: matchedSeg.zd1 ?? baseOvr.zd1,
+            zd2: matchedSeg.zd2 ?? baseOvr.zd2,
+            zn1: matchedSeg.zn1 ?? baseOvr.zn1,
+            zn2: matchedSeg.zn2 ?? baseOvr.zn2,
+          }
+        : baseOvr;
+      const rows = matchedSeg
+        ? congRows(project, matchedSeg, ovr)
+        : buildCongRowsFromParams(
+            project,
+            D,
+            task.tuyenHint || 'Tuyến công trường',
+            'Ga đầu',
+            'Ga cuối',
+            ovr
+          );
+      return finalize(
+        'cong',
+        `Quy đổi cống tròn BTCT D${D} (${fmtNum(netLen, 2)} m)`,
+        rows
+      );
+    }
+  }
+
+  if (task.kind === 'hoga') {
+    const count = Math.max(
+      0,
+      task.segmentsOrCount > 0 ? task.segmentsOrCount : task.directQty || 1
+    );
+    if (count > 0 && cat.hoga.length > 0) {
+      const targetGrp = task.diameterMm > 0 ? `D${snapCongDiameter(task.diameterMm)}` : '';
+      const pool =
+        targetGrp && cat.hoga.some((h) => h.grp === targetGrp)
+          ? cat.hoga.filter((h) => h.grp === targetGrp)
+          : cat.hoga;
+      let matchedGa = pool[0];
+      if (pool.length > 1 && hint) {
+        let bestScore = -1;
+        pool.forEach((h) => {
+          const sc = scoreKeywordMatch(`${h.grp} ${h.tuyen} ${h.ten} ${h.loai}`, hint);
+          if (sc > bestScore) {
+            bestScore = sc;
+            matchedGa = h;
+          }
+        });
+      }
+      if (matchedGa) {
+        const scaledRows = gaRows(project, matchedGa).map((r) => ({
+          ...r,
+          v: r.v * count,
+          txt: count > 1 ? `${fmtNum(count, 0)} ga × (${r.txt})` : r.txt,
+        }));
+        return finalize(
+          'hoga',
+          `Quy đổi ${fmtNum(count, 0)} hố ga ${matchedGa.grp} (${matchedGa.ten})`,
+          scaledRows
+        );
+      }
+    }
+    if (count > 0) {
+      const fallbackRows = calcSewerGaRows(project, count, 0.8, 0.8, 1.5, {
+        earth: true,
+        bedding: true,
+        body: true,
+        backfill: true,
+        cover: true,
+      });
+      return finalize('hoga', `Quy đổi ${fmtNum(count, 0)} hố ga tiêu chuẩn`, fallbackRows);
+    }
+  }
+
+  if (task.kind === 'thoat_nuoc_thai_ong') {
+    const pieceLen = task.pieceLengthM > 0 ? task.pieceLengthM : 6;
+    const len =
+      task.lengthM > 0
+        ? task.lengthM
+        : task.segmentsOrCount > 0
+          ? task.segmentsOrCount * pieceLen
+          : task.directQty || 0;
+    if (len > 0) {
+      const opts = getSewerPipeOptions(project);
+      let pipeItem = opts[0] ?? null;
+      if (opts.length > 1) {
+        const dStr = task.diameterMm > 0 ? String(Math.round(task.diameterMm)) : '';
+        pipeItem =
+          opts.find((o) => (dStr ? o.name.includes(dStr) : false)) ??
+          opts.reduce((best, cur) =>
+            scoreKeywordMatch(cur.name, hint) > scoreKeywordMatch(best.name, hint) ? cur : best
+          );
+      }
+      const rows = calcSewerPipeRows(project, pipeItem, len, task.widthM || 0.8, 1.4);
+      return finalize(
+        'thoat_nuoc_thai',
+        `Quy đổi ống thoát nước thải (${fmtNum(len, 2)} m)`,
+        rows
+      );
+    }
+  }
+
+  if (task.kind === 'thoat_nuoc_thai_ga') {
+    const count = Math.max(1, task.segmentsOrCount || task.directQty || 1);
+    const rows = calcSewerGaRows(project, count, 0.8, 0.8, 1.6, {
+      earth: true,
+      bedding: true,
+      body: true,
+      backfill: true,
+      cover: true,
+    });
+    return finalize('thoat_nuoc_thai', `Quy đổi ${fmtNum(count, 0)} hố ga nước thải`, rows);
+  }
+
+  if (task.kind === 'duong') {
+    const pkgs = getRoadPackageOptions(project);
+    if (pkgs.length > 0) {
+      let matchedPkg = pkgs[0];
+      let bestScore = -1;
+      pkgs.forEach((p) => {
+        const itemNames = p.items.map((i) => i.name).join(' ');
+        const sc = scoreKeywordMatch(`${p.label} ${itemNames}`, hint);
+        if (sc > bestScore) {
+          bestScore = sc;
+          matchedPkg = p;
+        }
+      });
+
+      const hasDims = task.lengthM > 0 && task.widthM > 0;
+      const area = hasDims ? task.lengthM * task.widthM : task.areaM2;
+
+      if (area > 0) {
+        const L = hasDims ? task.lengthM : area;
+        const W = hasDims ? task.widthM : 1;
+        const rows = calcRoadPackageRows(
+          matchedPkg,
+          matchedPkg.items.map((i) => i.r),
+          L,
+          W,
+          task.thicknessM > 0 ? task.thicknessM : 0.3
+        );
+        return finalize(
+          'duong',
+          `Quy đổi đường (${matchedPkg.label} · ${fmtNum(area, 2)} m²)`,
+          rows
+        );
+      }
+
+      if (task.directQty > 0) {
+        const bestItem =
+          matchedPkg.items.reduce((best, cur) =>
+            scoreKeywordMatch(cur.name, hint) > scoreKeywordMatch(best.name, hint) ? cur : best
+          ) || matchedPkg.items[0];
+        if (bestItem) {
+          return finalize('duong', `Đường giao thông: ${bestItem.name}`, [
+            {
+              ln: bestItem,
+              v: task.directQty,
+              txt: `Khối lượng trực tiếp = ${fmtNum(task.directQty, 2)} ${bestItem.unit}`,
+              label: bestItem.name,
+              u: bestItem.unit,
+            },
+          ]);
+        }
+      }
+    }
+  }
+
+  if (task.kind === 'via_he') {
+    const pkgs = getSidewalkPackageOptions(project);
+    if (pkgs.length > 0) {
+      let matchedPkg = pkgs[0];
+      let bestScore = -1;
+      pkgs.forEach((p) => {
+        const sc = scoreKeywordMatch(
+          `${p.label} ${p.primaryItem.name} ${p.isLinear ? 'bó vỉa md' : 'vỉa hè lát gạch m2'}`,
+          hint
+        );
+        if (sc > bestScore) {
+          bestScore = sc;
+          matchedPkg = p;
+        }
+      });
+
+      let L = 0;
+      let W = 1;
+      if (matchedPkg.isLinear) {
+        L = task.lengthM > 0 ? task.lengthM : task.directQty || task.segmentsOrCount;
+      } else if (task.lengthM > 0 && task.widthM > 0) {
+        L = task.lengthM;
+        W = task.widthM;
+      } else {
+        L = task.areaM2 > 0 ? task.areaM2 : task.directQty;
+        W = 1;
+      }
+
+      if (L > 0) {
+        const rows = calcSidewalkPackageRows(matchedPkg, L, W);
+        return finalize('via_he', `Quy đổi ${matchedPkg.label}`, rows);
+      }
+    }
+  }
+
+  // Fallback: match exact boqRowR or fuzzy match in cat.boq
+  let matchedBoq =
+    task.boqRowR > 0 ? cat.boq.find((b) => b.r === task.boqRowR) ?? null : null;
+  if (!matchedBoq && hint) {
+    let bestScore = 0;
+    cat.boq.forEach((b) => {
+      const sc = scoreKeywordMatch(`${b.s1 || ''} ${b.s2 || ''} ${b.name}`, hint);
+      if (sc > bestScore) {
+        bestScore = sc;
+        matchedBoq = b;
+      }
+    });
+  }
+  const qty =
+    task.directQty > 0
+      ? task.directQty
+      : task.areaM2 > 0
+        ? task.areaM2
+        : task.lengthM > 0
+          ? task.lengthM
+          : task.segmentsOrCount;
+
+  if (matchedBoq && qty > 0) {
+    return finalize('khac', `Ánh xạ BOQ: ${matchedBoq.stt} ${matchedBoq.name}`, [
+      {
+        ln: matchedBoq,
+        v: qty,
+        txt: `Khối lượng ghi nhận = ${fmtNum(qty, 2)} ${matchedBoq.unit}`,
+        label: matchedBoq.name,
+        u: matchedBoq.unit,
+      },
+    ]);
+  }
+
+  return {
+    entryKind: 'khac',
+    title: task.title || 'Công việc hiện trường',
+    note: task.note || '',
+    conversionLabel: 'Chưa khớp mục BOQ tự động (lưu vào ghi chú ngày)',
+    rows: [],
+    q: {},
   };
 }

@@ -389,3 +389,127 @@ export interface AggregateResult {
   a: string;
   b: string;
 }
+
+export interface AiParsedBoqWork {
+  title: string;
+  boqRowR: number;
+  boqName: string;
+  unit: string;
+  qty: number;
+  note: string;
+}
+
+export type AiFieldTaskKind =
+  | 'cong'
+  | 'hoga'
+  | 'thoat_nuoc_thai_ong'
+  | 'thoat_nuoc_thai_ga'
+  | 'duong'
+  | 'via_he'
+  | 'khac';
+
+export interface AiParsedFieldTask {
+  kind: AiFieldTaskKind;
+  title: string;
+  diameterMm: number;
+  segmentsOrCount: number;
+  pieceLengthM: number;
+  lengthM: number;
+  widthM: number;
+  thicknessM: number;
+  areaM2: number;
+  directQty: number;
+  boqRowR: number;
+  unit: string;
+  tuyenHint: string;
+  note: string;
+}
+
+export interface AiParsedDailyReport {
+  detectedDate: string;
+  weatherMorning: string;
+  weatherAfternoon: string;
+  temperature: string;
+  weatherNote: string;
+  engineerName: string;
+  siteIssueNote: string;
+  confidenceNote: string;
+  commandStaff: { fullName: string; role: string }[];
+  crews: {
+    crewName: string;
+    planned: number;
+    actual: number;
+    workContent: string;
+  }[];
+  equipment: {
+    machineName: string;
+    count: number;
+    shiftsOrHours: number;
+    unitTime: 'ca' | 'giờ';
+    fuelType: FuelType;
+    fuelUsed: number;
+    fuelRefilled: number;
+    note: string;
+  }[];
+  materials: {
+    code: string;
+    materialName: string;
+    unit: string;
+    inQty: number;
+    usedQty: number;
+    supplierOrNote: string;
+  }[];
+  fieldTasks: AiParsedFieldTask[];
+  boqWorks: AiParsedBoqWork[];
+  acceptances: {
+    workName: string;
+    location: string;
+    completedQty: string;
+    acceptanceTime: string;
+    tvgsPerson: string;
+    result: DailyAcceptanceResult;
+    note: string;
+  }[];
+}
+
+export interface AiScheduleBoqUpdateItem {
+  boqRowR: number;
+  stt: string;
+  workName: string;
+  unit: string;
+  contractQty: number | null;
+  variationQty: number | null;
+  unitPrice: number | null;
+  completedQty: number | null;
+  completionPct: number | null;
+  note: string;
+  isNewItem: boolean;
+  s1: string;
+  s2: string;
+}
+
+export interface AiParsedScheduleMilestone {
+  name: string;
+  plannedStart: string;
+  plannedEnd: string;
+  extendedEnd: string;
+  progressPct: number;
+  note: string;
+}
+
+export interface AiParsedScheduleBoq {
+  asOfDate: string;
+  confidenceNote: string;
+  scheduleSummary: {
+    startDate: string;
+    contractEndDate: string;
+    extendedEndDate: string;
+    extensionDays: number | null;
+    actualProgressPct: number | null;
+    status: ScheduleStatus | '';
+    updateNote: string;
+  };
+  milestones: AiParsedScheduleMilestone[];
+  boqUpdates: AiScheduleBoqUpdateItem[];
+  fieldTasks: AiParsedFieldTask[];
+}

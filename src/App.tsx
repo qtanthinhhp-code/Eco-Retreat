@@ -71,6 +71,10 @@ import {
   formatSyncDateTime,
 } from './components/modals/CloudSyncModal';
 import { RestoreModal } from './components/modals/RestoreModal';
+import {
+  ScheduleBoqImportModal,
+  type ScheduleBoqApplyPayload,
+} from './components/modals/ScheduleBoqImportModal';
 import { UserGuideModal } from './components/modals/UserGuideModal';
 import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
 import { exportDailyExcel, exportWeeklyExcel } from './utils/reportExport';
@@ -175,6 +179,7 @@ export default function App() {
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [printExportOpen, setPrintExportOpen] = useState(false);
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
+  const [scheduleBoqImportOpen, setScheduleBoqImportOpen] = useState(false);
   const [variationModalOpen, setVariationModalOpen] = useState(false);
   const [cloudModalOpen, setCloudModalOpen] = useState(false);
   const [restoreModalOpen, setRestoreModalOpen] = useState(false);
@@ -896,6 +901,228 @@ export default function App() {
     showToast('Đã cập nhật tiến độ & gia hạn hợp đồng.');
   };
 
+  const handleApplyScheduleBoqUpdate = useCallback(
+    (payload: ScheduleBoqApplyPayload) => {
+      recordLocalSnapshot('Trước khi AI cập nhật BOQ từ file tiến độ');
+      let updatedCount = 0;
+      let addedCount = 0;
+
+      updateActiveProject((prev) => {
+        const baseCat = getCat(prev);
+        let nextBoq = (prev.boq && prev.boq.length > 0 ? prev.boq : baseCat.boq).map((b) => ({
+          ...b,
+        }));
+        let maxR = nextBoq.reduce((m, b) => Math.max(m, b.r), 0);
+
+        const entryCumMap: Record<string, number> = {};
+        (prev.entries || []).forEach((e) => {
+          Object.entries(e.q || {}).forEach(([k, v]) => {
+            entryCumMap[k] = (entryCumMap[k] || 0) + (Number(v) || 0);
+          });
+        });
+
+        const deltaQtyMap: Record<string, number> = {};
+        const handledRs = new Set<number>();
+
+        if (payload.applyBoq) {
+          payload.boqRows.forEach((row) => {
+            if (row.boqRowR > 0) {
+              const targetIdx = nextBoq.findIndex((b) => b.r === row.boqRowR);
+              if (targetIdx !== -1) {
+                const curItem = nextBoq[targetIdx];
+                handledRs.add(curItem.r);
+                const eCum = entryCumMap[String(curItem.r)] || 0;
+                const oldCum = (curItem.prev || 0) + (curItem.cur || 0) + eCum;
+
+                const nextHd =
+                  row.contractQty !== null && row.contractQty !== undefined
+                    ? row.contractQty
+                    : curItem.hd;
+                const nextVarQty =
+                  row.variationQty !== null && row.variationQty !== undefined
+                    ? row.variationQty
+                    : curItem.varQty;
+                const nextUnitPrice =
+                  row.unitPrice !== null && row.unitPrice !== undefined
+                    ? row.unitPrice
+                    : curItem.unitPrice;
+                const nextVarNote = row.note ? row.note : curItem.varNote;
+
+                if (payload.boqUpdateMode === 'sync_cumulative') {
+                  const nextPrev = Math.max(
+                    0,
+                    Number((row.targetCompletedQty - eCum).toFixed(3))
+                  );
+                  nextBoq[targetIdx] = {
+                    ...curItem,
+                    hd: nextHd,
+                    prev: nextPrev,
+                    cur: 0,
+                    varQty: nextVarQty,
+                    unitPrice: nextUnitPrice,
+                    varNote: nextVarNote,
+                  };
+                } else {
+                  const delta = Number((row.targetCompletedQty - oldCum).toFixed(3));
+                  if (delta > 0) {
+                    deltaQtyMap[String(curItem.r)] =
+                      (deltaQtyMap[String(curItem.r)] || 0) + delta;
+                  }
+                  nextBoq[targetIdx] = {
+                    ...curItem,
+                    hd: nextHd,
+                    varQty: nextVarQty,
+                    unitPrice: nextUnitPrice,
+                    varNote: nextVarNote,
+                  };
+                }
+                updatedCount++;
+                return;
+              }
+            }
+
+            // Add brand-new BOQ row
+            maxR += 1;
+            const newR = maxR;
+            handledRs.add(newR);
+            const hdVal =
+              row.contractQty !== null && row.contractQty !== undefined
+                ? row.contractQty
+                : row.targetCompletedQty;
+            nextBoq = [
+              ...nextBoq,
+              {
+                r: newR,
+                stt: row.stt || `PS.${nextBoq.length + 1}`,
+                name: row.workName,
+                unit: row.unit || 'đv',
+                hd: hdVal,
+                prev:
+                  payload.boqUpdateMode === 'sync_cumulative'
+                    ? Math.max(0, Number(row.targetCompletedQty.toFixed(3)))
+                    : 0,
+                cur: 0,
+                s1: row.s1 || 'CẬP NHẬT TỪ TIẾN ĐỘ',
+                s2: row.s2 || null,
+                s3: null,
+                unitPrice: row.unitPrice ?? 0,
+                varQty: row.variationQty ?? 0,
+                varNote: row.note || `Bổ sung từ tiến độ ${fmtDateVn(payload.asOfDate)}`,
+                isVariationItem: true,
+              },
+            ];
+            if (payload.boqUpdateMode === 'delta_entry' && row.targetCompletedQty > 0) {
+              deltaQtyMap[String(newR)] = row.targetCompletedQty;
+            }
+            addedCount++;
+          });
+
+          // Apply converted high-level fieldTasks (e.g. "Cống D600: 50m")
+          const taskAggByR: Record<string, number> = {};
+          payload.convertedTasks.forEach((ct) => {
+            Object.entries(ct.q || {}).forEach(([k, v]) => {
+              const rNum = Number(k);
+              if (!handledRs.has(rNum) && Number(v) > 0) {
+                taskAggByR[k] = (taskAggByR[k] || 0) + Number(v);
+              }
+            });
+          });
+
+          Object.entries(taskAggByR).forEach(([k, qtyVal]) => {
+            const rNum = Number(k);
+            const idx = nextBoq.findIndex((b) => b.r === rNum);
+            if (idx === -1) return;
+            const curItem = nextBoq[idx];
+            const eCum = entryCumMap[k] || 0;
+            const oldCum = (curItem.prev || 0) + (curItem.cur || 0) + eCum;
+            if (payload.boqUpdateMode === 'sync_cumulative') {
+              nextBoq[idx] = {
+                ...curItem,
+                prev: Math.max(0, Number((qtyVal - eCum).toFixed(3))),
+                cur: 0,
+              };
+            } else {
+              const delta = Number((qtyVal - oldCum).toFixed(3));
+              if (delta > 0) {
+                deltaQtyMap[k] = (deltaQtyMap[k] || 0) + delta;
+              }
+            }
+            updatedCount++;
+          });
+        }
+
+        const nextEntries = [...(prev.entries || [])];
+        if (payload.applyBoq && Object.keys(deltaQtyMap).length > 0) {
+          nextEntries.push({
+            id: 'e' + Date.now() + Math.floor(Math.random() * 1000),
+            date: payload.asOfDate || todayStr(),
+            kind: 'khac',
+            title: `Cập nhật BOQ theo tiến độ (${fmtDateVn(payload.asOfDate || todayStr())})`,
+            q: deltaQtyMap,
+            note: 'Tự động cập nhật từ file Excel / PDF tiến độ',
+          });
+        }
+
+        let nextSchedule = prev.schedule ?? getDefaultSchedule(prev);
+        if (payload.applySchedule) {
+          const sp = payload.schedulePatch;
+          const nextContractEnd = sp.contractEndDate || nextSchedule.contractEndDate;
+          const nextExtDays =
+            sp.extensionDays !== null && sp.extensionDays !== undefined
+              ? sp.extensionDays
+              : nextSchedule.extensionDays;
+          const nextExtEnd = sp.extendedEndDate || nextSchedule.extendedEndDate;
+
+          const nextMilestones =
+            payload.milestones.length > 0
+              ? payload.milestones.map((m, idx) => ({
+                  id: `ms_ai_${Date.now()}_${idx}`,
+                  name: m.name,
+                  plannedStart: m.plannedStart || sp.startDate || nextSchedule.startDate,
+                  plannedEnd: m.plannedEnd || nextContractEnd,
+                  extendedEnd: m.extendedEnd || m.plannedEnd || nextExtEnd,
+                  progressPct: m.progressPct,
+                  note: m.note,
+                }))
+              : nextSchedule.milestones;
+
+          nextSchedule = {
+            ...nextSchedule,
+            startDate: sp.startDate || nextSchedule.startDate,
+            contractEndDate: nextContractEnd,
+            extendedEndDate: nextExtEnd,
+            extensionDays: nextExtDays,
+            actualProgressPct:
+              sp.actualProgressPct !== null && sp.actualProgressPct !== undefined
+                ? sp.actualProgressPct
+                : nextSchedule.actualProgressPct,
+            status: sp.status || nextSchedule.status,
+            updateNote: sp.updateNote || nextSchedule.updateNote,
+            milestones: nextMilestones,
+          };
+        }
+
+        return {
+          ...prev,
+          boq: nextBoq,
+          entries: nextEntries,
+          schedule: nextSchedule,
+        };
+      });
+
+      const summaryParts: string[] = [];
+      if (updatedCount > 0) summaryParts.push(`cập nhật ${updatedCount} đầu mục BOQ`);
+      if (addedCount > 0) summaryParts.push(`bổ sung ${addedCount} đầu mục mới`);
+      if (payload.applySchedule) summaryParts.push('đồng bộ tiến độ dự án');
+      showToast(
+        summaryParts.length > 0
+          ? `Đã ${summaryParts.join(', ')} từ file tiến độ.`
+          : 'Đã lưu cập nhật từ file tiến độ.'
+      );
+    },
+    [recordLocalSnapshot, updateActiveProject, showToast]
+  );
+
   const handleAddBoqItem = (item: Omit<BoqItem, 'r'>) => {
     updateActiveProject((prev) => {
       const currentBoq = prev.boq && prev.boq.length > 0 ? prev.boq : getCat(prev).boq;
@@ -1220,6 +1447,7 @@ export default function App() {
             week={state.week}
             canDeleteProject={state.projects.length > 1}
             onOpenScheduleModal={() => setScheduleModalOpen(true)}
+            onOpenScheduleBoqImport={() => setScheduleBoqImportOpen(true)}
             onOpenVariationModal={() => setVariationModalOpen(true)}
             onOpenRestore={() => setRestoreModalOpen(true)}
             onUpdateProjectMeta={handleUpdateProjectMeta}
@@ -1281,6 +1509,7 @@ export default function App() {
             week={state.week}
             onOpenDaily={openDailyReport}
             onOpenVariationModal={() => setVariationModalOpen(true)}
+            onOpenScheduleBoqImport={() => setScheduleBoqImportOpen(true)}
             onAddBoqItem={handleAddBoqItem}
             onUpdateBoqItem={handleUpdateBoqItem}
             onDeleteBoqItem={handleDeleteBoqItem}
@@ -1367,6 +1596,14 @@ export default function App() {
         boqComputedPct={boqComputedPct}
         onSave={handleUpdateSchedule}
         onClose={() => setScheduleModalOpen(false)}
+        onToast={showToast}
+      />
+
+      <ScheduleBoqImportModal
+        open={scheduleBoqImportOpen}
+        project={activeProject}
+        onApply={handleApplyScheduleBoqUpdate}
+        onClose={() => setScheduleBoqImportOpen(false)}
         onToast={showToast}
       />
 

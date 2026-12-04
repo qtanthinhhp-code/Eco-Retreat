@@ -83,13 +83,13 @@ const STANDALONE_GUIDE_HTML = `<!DOCTYPE html>
     </ol>
   </div>
 
-  <h2>3. Chi tiết 7 Tab chức năng</h2>
+  <h2>3. Chi tiết 7 Tab chức năng (đã cập nhật tính năng AI &amp; Lũy kế tự động)</h2>
   <table>
     <tr><th>Tab</th><th>Chức năng chính</th></tr>
-    <tr><td><b>1. Tổng quan</b></td><td>Xem 6 thẻ KPI, <b>Cập nhật tiến độ / Gia hạn</b>, <b>Cập nhật phát sinh BOQ</b>, chỉnh sửa thông tin hợp đồng, nhân bản/xóa dự án &amp; khôi phục dữ liệu.</td></tr>
-    <tr><td><b>2. Báo cáo ngày</b></td><td>Nhập thời tiết, <b>Ban chỉ huy (Họ tên &amp; Chức vụ)</b>, <b>Nhân công tổ/đội</b>, <b>Chỉnh sửa đầu vào</b> (danh mục BCH, tổ nhân công, máy móc &amp; vật tư mặc định), Máy &amp; Nhiên liệu, <b>Vật tư nhập &amp; sử dụng ngày</b>, 6 nhóm quy đổi BOQ, <b>Nghiệm thu công việc hoàn thành</b>, chụp ảnh &amp; tồn tại.</td></tr>
-    <tr><td><b>3. Báo cáo tuần</b></td><td>Tự động tổng hợp 7 ngày (T2&rarr;CN) từ Báo cáo ngày gồm nhân lực, máy &amp; <b>tổng hợp vật tư tuần</b>, bấm <b>Đồng bộ từ Báo cáo ngày</b>, bổ sung vật tư tuần, đưa tất cả nghiệm thu sang Tab 5, xuất Excel/In tuần.</td></tr>
-    <tr><td><b>4. Khối lượng &amp; Quy đổi BOQ</b></td><td>Theo dõi KL HĐ, phát sinh (+/-), GT phát sinh, T2&ndash;CN, lũy kế; bấm <b>+ Ngày</b> để nhập nhanh vào Báo cáo ngày.</td></tr>
+    <tr><td><b>1. Tổng quan</b></td><td>Xem phối cảnh dự án Eco Retreat, <b>tổng giá trị thực hiện đến hiện tại</b> (tiền nhân công, tiền nhiên liệu, tiền nhập vật tư theo đúng số ngày/tuần), tổng số ngày báo cáo &amp; sản lượng NC/ca máy, <b>dự kiến thanh toán theo BOQ</b>; bấm <b>Cài đặt đơn giá nhân công / NL / VT</b>, <b>AI Nhập Excel / PDF Tiến độ</b>, <b>Cập nhật tiến độ / Gia hạn</b>, <b>Cập nhật phát sinh BOQ</b> &amp; khôi phục dữ liệu.</td></tr>
+    <tr><td><b>2. Báo cáo ngày</b></td><td>Bấm <b>Nhập Ảnh / PDF / Zalo</b> để AI đọc ảnh sổ tay, file PDF hoặc tin nhắn Zalo kỹ sư hiện trường, tự động điền đúng số lượng nhân công/máy/vật tư thực tế (không thêm máy không dùng) và quy đổi sang đúng đầu mục BOQ. Nhập thời tiết, <b>Ban chỉ huy (Họ tên &amp; Chức vụ)</b>, <b>Nhân công tổ/đội</b>, Máy &amp; Nhiên liệu, <b>Vật tư nhập &amp; sử dụng ngày</b>, 6 nhóm quy đổi BOQ. Tại <b>Mục 6</b>, cột <b>Lũy kế kỳ này</b> tự động cộng dồn ngay khi kỹ sư nhập xong mỗi ngày (xem theo <i>Trong ngày</i> hoặc <i>Cả kỳ</i>). Có thêm <b>Nghiệm thu hoàn thành</b>, chụp ảnh &amp; tồn tại.</td></tr>
+    <tr><td><b>3. Báo cáo tuần</b></td><td>Tự động tổng hợp 7 ngày (T2&rarr;CN) từ Báo cáo ngày gồm nhân lực, máy &amp; <b>tổng hợp vật tư tuần</b>; bảng BOQ tuần hiển thị đầy đủ <b>KL tuần</b>, <b>Lũy kế kỳ này</b> (đồng bộ từ Báo cáo ngày), <b>Tổng lũy kế</b> và <b>% Sau ĐC</b> (kèm lọc <i>Đầu mục đã có Lũy kế kỳ này</i>). Bấm <b>Đồng bộ từ Báo cáo ngày</b>, đưa nghiệm thu sang Tab 5, xuất Excel/In tuần.</td></tr>
+    <tr><td><b>4. Khối lượng &amp; Quy đổi BOQ</b></td><td>Bấm <b>AI Nhập Excel / PDF Tiến độ</b> (hỗ trợ <code>.xlsx</code>, <code>.csv</code>, <code>.pdf</code>, ảnh) để tự động cập nhật khối lượng thực hiện BOQ, phát sinh (+/-), đơn giá và tiến độ mới; theo dõi KL HĐ, T2&ndash;CN, lũy kế &amp; bấm <b>+ Ngày</b> nhập nhanh vào Báo cáo ngày.</td></tr>
     <tr><td><b>5. Nghiệm thu &amp; Hồ sơ</b></td><td>Quản lý biên bản nghiệm thu, thí nghiệm với trạng thái Đạt / Không đạt / Đang chờ.</td></tr>
     <tr><td><b>6. Hình ảnh</b></td><td>Chụp hoặc chọn ảnh tuần (tự động nén nhẹ), thêm chú thích, phóng to &amp; xuất cùng báo cáo.</td></tr>
     <tr><td><b>7. An toàn &amp; Đề xuất</b></td><td>Đánh giá mức an toàn, % tuân thủ PPE, sự cố &amp; danh sách đề xuất/kiến nghị theo mức ưu tiên.</td></tr>
@@ -320,11 +320,15 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                   <div className="rounded-lg border border-[#e6eee8] bg-[#fafcfb] p-3">
                     <div className="font-bold text-[#17211b]">Tab 1 — 1. Tổng quan</div>
                     <p className="mt-1">
-                      Xem 6 thẻ KPI nhanh; bấm <strong>Cập nhật tiến độ / Gia hạn</strong> để điều
-                      chỉnh ngày khởi công, phụ lục gia hạn và tiến độ từng hạng mục; bấm{' '}
-                      <strong>Cập nhật phát sinh BOQ</strong> để ghi nhận tăng/giảm khối lượng &amp;
-                      giá trị phát sinh ngoài hợp đồng; sửa thông tin hợp đồng và quản lý/nhân bản dự
-                      án.
+                      Hiển thị phối cảnh dự án Eco Retreat,{' '}
+                      <strong>tổng chi phí thực hiện đầu vào đến hiện tại</strong> (tiền nhân công,
+                      tiền nhiên liệu và tiền nhập vật tư kèm số ngày/tuần thực tế), tổng ngày báo
+                      cáo &amp; sản lượng NC/ca máy, và{' '}
+                      <strong>dự kiến thanh toán theo BOQ</strong> với sản lượng hiện tại. Bấm{' '}
+                      <strong>Cài đặt đơn giá nhân công / NL / VT</strong> để chỉnh đơn giá tính
+                      toán; bấm <strong>AI Nhập Excel / PDF Tiến độ</strong> để đồng bộ file tiến độ
+                      mới; bấm <strong>Cập nhật tiến độ / Gia hạn</strong> hoặc{' '}
+                      <strong>Cập nhật đơn giá &amp; phát sinh BOQ</strong> để điều chỉnh hợp đồng.
                     </p>
                   </div>
 
@@ -333,6 +337,13 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                       Tab 2 — 2. Báo cáo ngày (Kỹ sư hiện trường nhập hằng ngày)
                     </div>
                     <ul className="mt-1 list-disc space-y-1 pl-4">
+                      <li>
+                        <strong>AI Nhập Ảnh / PDF / Zalo (Mới):</strong> Bấm nút{' '}
+                        <strong>Nhập Ảnh / PDF / Zalo</strong> ở đầu báo cáo ngày để tải ảnh sổ tay
+                        viết tay, file PDF hoặc dán tin nhắn Zalo báo cáo nhanh của kỹ sư. AI tự
+                        động nhận diện đúng số lượng nhân công, loại máy (máy không dùng sẽ không ghi
+                        hoặc để = 0), vật tư nhập/dùng và quy đổi chính xác ra từng đầu mục BOQ.
+                      </li>
                       <li>
                         Chọn nhanh ngày <strong>T2 → CN</strong>, bấm{' '}
                         <strong>Chép nhân công &amp; máy hôm qua</strong> để điền nhanh giống ngày
@@ -354,12 +365,16 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                         từ danh mục <strong>Vật tư đầu vào</strong> (hoặc bấm{' '}
                         <strong>Chỉnh sửa đầu vào</strong> để thêm/sửa mã VT, tên, đơn vị, định mức
                         mặc định), nhập số lượng nhập về &amp; sử dụng trong ngày để tự cộng sang Báo
-                        cáo tuần.
+                        cáo tuần &amp; phần tổng chi phí vật tư ở Tổng quan.
                       </li>
                       <li>
-                        <strong>Quy đổi BOQ (Mục 5 &amp; 6):</strong> Nhập kích thước thực tế theo 6
-                        nhóm (Cống, Hố ga mưa, Thoát nước thải, Đường, Vỉa hè &amp; Bó vỉa, BOQ
-                        khác) để tự quy đổi ra từng dòng BOQ trước khi bấm <strong>Ghi nhận</strong>.
+                        <strong>Quy đổi BOQ &amp; Lũy kế kỳ này tự động (Mục 5 &amp; 6):</strong>{' '}
+                        Nhập kích thước thực tế theo 6 nhóm (Cống, Hố ga mưa, Thoát nước thải, Đường,
+                        Vỉa hè &amp; Bó vỉa, BOQ khác) để tự quy đổi ra từng dòng BOQ trước khi bấm{' '}
+                        <strong>Ghi nhận</strong>. Ngay tại <strong>Mục 6</strong>, cột{' '}
+                        <strong>Lũy kế kỳ này</strong> tự động chạy và cộng dồn từ tất cả các ngày đã
+                        nhập đến ngày đang mở (có nút chuyển xem <em>Trong ngày</em> hoặc{' '}
+                        <em>Cả kỳ</em>).
                       </li>
                       <li>
                         <strong>Nghiệm thu công việc hoàn thành (Mục 7) &amp; Ảnh (Mục 8):</strong>{' '}
@@ -374,10 +389,14 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                     <p className="mt-1">
                       Tự động tổng hợp thời tiết, nhân lực, máy &amp; nhiên liệu,{' '}
                       <strong>tổng hợp vật tư nhập &amp; sử dụng tuần</strong>, khối lượng BOQ,
-                      nghiệm thu, ảnh và vướng mắc từ 7 ngày Báo cáo ngày. Có nút{' '}
-                      <strong>Mở ngày</strong> nhảy về từng ngày, nút{' '}
-                      <strong>Đồng bộ từ Báo cáo ngày</strong>, bảng <strong>Vật tư nhập tuần</strong>{' '}
-                      bổ sung và nút <strong>Đưa tất cả vào Tab Nghiệm thu</strong>.
+                      nghiệm thu, ảnh và vướng mắc từ 7 ngày Báo cáo ngày. Bảng khối lượng BOQ tuần
+                      thể hiện rõ <strong>KL tuần</strong>, cột{' '}
+                      <strong>Lũy kế kỳ này</strong> (đồng bộ tự động từ Mục 6 Báo cáo ngày),{' '}
+                      <strong>Tổng lũy kế</strong> và <strong>% Sau ĐC</strong> (hỗ trợ lọc nhanh{' '}
+                      <em>Đầu mục đã có Lũy kế kỳ này</em>; đồng bộ cả khi xuất Excel tuần &amp; In
+                      PDF). Có nút <strong>Mở ngày</strong> nhảy về từng ngày, nút{' '}
+                      <strong>Đồng bộ từ Báo cáo ngày</strong> và nút{' '}
+                      <strong>Đưa tất cả vào Tab Nghiệm thu</strong>.
                     </p>
                   </div>
 
@@ -386,9 +405,13 @@ export const UserGuideModal: React.FC<UserGuideModalProps> = ({
                       Tab 4 — 4. Khối lượng &amp; Quy đổi BOQ
                     </div>
                     <p className="mt-1">
-                      Theo dõi toàn bộ bảng BOQ (KL HĐ, Phát sinh +/-, KL sau ĐC, GT phát sinh,
-                      T2–CN, Lũy kế, % đạt). Bấm nút <strong>+ Ngày</strong> trên từng dòng để nhảy
-                      thẳng sang Báo cáo ngày nhập khối lượng cho đúng dòng đó.
+                      Bấm nút <strong>AI Nhập Excel / PDF Tiến độ</strong> để tải file tiến độ{' '}
+                      <code>.xlsx</code>, <code>.csv</code>, <code>.pdf</code> hoặc ảnh bảng khối
+                      lượng — hệ thống tự đọc, đối chiếu và cập nhật khối lượng lũy kế BOQ, phát sinh
+                      (+/-), đơn giá và các mốc tiến độ mới. Theo dõi toàn bộ bảng BOQ (KL HĐ, Phát
+                      sinh +/-, KL sau ĐC, GT phát sinh, T2–CN, Lũy kế, % đạt) và bấm{' '}
+                      <strong>+ Ngày</strong> trên từng dòng để nhảy thẳng sang Báo cáo ngày nhập
+                      khối lượng cho đúng dòng đó.
                     </p>
                   </div>
 

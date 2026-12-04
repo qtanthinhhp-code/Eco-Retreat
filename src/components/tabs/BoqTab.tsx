@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
   Check,
+  FileSpreadsheet,
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Trash2,
   TrendingUp,
   X,
@@ -25,6 +27,7 @@ interface BoqTabProps {
   week: string;
   onOpenDaily: (boqRowR?: number) => void;
   onOpenVariationModal: () => void;
+  onOpenScheduleBoqImport: () => void;
   onAddBoqItem: (item: Omit<BoqItem, 'r'>) => void;
   onUpdateBoqItem: (r: number, patch: Partial<BoqItem>) => void;
   onDeleteBoqItem: (r: number) => void;
@@ -36,6 +39,7 @@ export const BoqTab: React.FC<BoqTabProps> = ({
   week,
   onOpenDaily,
   onOpenVariationModal,
+  onOpenScheduleBoqImport,
   onAddBoqItem,
   onUpdateBoqItem,
   onDeleteBoqItem,
@@ -159,6 +163,15 @@ export const BoqTab: React.FC<BoqTabProps> = ({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenScheduleBoqImport}
+              className="btn-3d-blue inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              <span>AI Nhập Excel / PDF Tiến độ</span>
+            </button>
             <button
               type="button"
               onClick={onOpenVariationModal}

@@ -35,7 +35,7 @@ export const WeeklyReportModal: React.FC<WeeklyReportModalProps> = ({
   onClose,
 }) => {
   const [view, setView] = useState<'sum' | 'detail' | 'log'>('sum');
-  const [filter, setFilter] = useState<'active' | 'all'>('active');
+  const [filter, setFilter] = useState<'active' | 'period' | 'all'>('active');
 
   const cat = useMemo(() => getCat(project), [project]);
   const ag = useMemo(() => aggregate(project, week), [project, week]);
@@ -45,8 +45,13 @@ export const WeeklyReportModal: React.FC<WeeklyReportModalProps> = ({
   const weekOptions = useMemo(() => buildWeekOptions(), []);
 
   const lines = useMemo(
-    () => cat.boq.filter((l) => filter === 'all' || (ag.wk[String(l.r)] || 0) > 0),
-    [cat.boq, filter, ag.wk]
+    () =>
+      cat.boq.filter((l) => {
+        if (filter === 'all') return true;
+        if (filter === 'period') return (ag.cum[String(l.r)] || 0) > 0;
+        return (ag.wk[String(l.r)] || 0) > 0;
+      }),
+    [cat.boq, filter, ag.wk, ag.cum]
   );
 
   const nActive = useMemo(
@@ -128,10 +133,11 @@ export const WeeklyReportModal: React.FC<WeeklyReportModalProps> = ({
             <label className="mb-1 block text-xs font-semibold text-[#55665c]">Lọc đầu mục</label>
             <select
               value={filter}
-              onChange={(e) => setFilter(e.target.value as 'active' | 'all')}
+              onChange={(e) => setFilter(e.target.value as 'active' | 'period' | 'all')}
               className="w-full rounded-lg border border-[#cfdcd3] bg-white px-3 py-2 text-sm outline-none focus:border-[#3b7a3e]"
             >
               <option value="active">Chỉ đầu mục có KL trong tuần</option>
+              <option value="period">Đầu mục đã có Lũy kế kỳ này</option>
               <option value="all">Tất cả đầu mục</option>
             </select>
           </div>
@@ -253,16 +259,22 @@ export const WeeklyReportModal: React.FC<WeeklyReportModalProps> = ({
                         {d}
                       </th>
                     ))}
-                  <th className="px-2.5 py-2 text-right">KL tuần</th>
-                  <th className="px-2.5 py-2 text-right">Lũy kế</th>
-                  <th className="px-2.5 py-2 text-right">% Sau ĐC</th>
+                  <th className="px-2.5 py-2 text-right whitespace-nowrap">KL tuần</th>
+                  <th
+                    className="px-2.5 py-2 text-right whitespace-nowrap text-[#0c5c7c]"
+                    title="Tổng khối lượng từ các báo cáo ngày đến cuối tuần"
+                  >
+                    Lũy kế kỳ này
+                  </th>
+                  <th className="px-2.5 py-2 text-right whitespace-nowrap">Tổng lũy kế</th>
+                  <th className="px-2.5 py-2 text-right whitespace-nowrap">% Sau ĐC</th>
                 </tr>
               </thead>
               <tbody>
                 {lines.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={view === 'detail' ? 16 : 9}
+                      colSpan={view === 'detail' ? 17 : 10}
                       className="px-3 py-6 text-center text-[#55665c]"
                     >
                       Không có dòng phù hợp trong tuần này.
@@ -271,8 +283,9 @@ export const WeeklyReportModal: React.FC<WeeklyReportModalProps> = ({
                 ) : (
                   lines.map((l) => {
                     const w = ag.wk[String(l.r)] || 0;
+                    const periodCum = ag.cum[String(l.r)] || 0;
                     const base = (l.prev || 0) + (l.cur || 0);
-                    const cum = base + (ag.cum[String(l.r)] || 0);
+                    const cum = base + periodCum;
                     const vq = Number(l.varQty) || 0;
                     const adjHd = Math.max(0, (l.hd || 0) + vq);
                     const d = ag.days[String(l.r)] || [0, 0, 0, 0, 0, 0, 0];
@@ -315,7 +328,10 @@ export const WeeklyReportModal: React.FC<WeeklyReportModalProps> = ({
                         <td className="px-2.5 py-2 text-right font-mono font-bold tabular-nums text-[#28572b]">
                           {fmtNum(w)}
                         </td>
-                        <td className="px-2.5 py-2 text-right font-mono tabular-nums">
+                        <td className="bg-[#f4fafe] px-2.5 py-2 text-right font-mono font-extrabold tabular-nums text-[#0c5c7c]">
+                          {fmtNum(periodCum)}
+                        </td>
+                        <td className="px-2.5 py-2 text-right font-mono font-semibold tabular-nums">
                           {fmtNum(cum)}
                         </td>
                         <td className="px-2.5 py-2 text-right font-mono tabular-nums">

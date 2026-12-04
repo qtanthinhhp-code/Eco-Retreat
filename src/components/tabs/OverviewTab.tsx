@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Coins,
   Copy,
+  FileSpreadsheet,
   Fuel,
   Hammer,
   History,
@@ -14,6 +15,7 @@ import {
   Pencil,
   RotateCcw,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
   TrendingUp,
 } from 'lucide-react';
@@ -37,6 +39,7 @@ interface OverviewTabProps {
   week: string;
   canDeleteProject: boolean;
   onOpenScheduleModal: () => void;
+  onOpenScheduleBoqImport: () => void;
   onOpenVariationModal: () => void;
   onOpenRestore: () => void;
   onUpdateProjectMeta: (patch: {
@@ -55,6 +58,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   week,
   canDeleteProject,
   onOpenScheduleModal,
+  onOpenScheduleBoqImport,
   onOpenVariationModal,
   onOpenRestore,
   onUpdateProjectMeta,
@@ -620,14 +624,25 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 Tiến độ thi công &amp; Gia hạn hợp đồng
               </h3>
             </div>
-            <button
-              type="button"
-              onClick={onOpenScheduleModal}
-              className="btn-3d-amber no-print inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold"
-            >
-              <CalendarClock className="h-3.5 w-3.5" />
-              <span>Cập nhật tiến độ / Gia hạn</span>
-            </button>
+            <div className="no-print flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={onOpenScheduleBoqImport}
+                className="btn-3d-blue inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <FileSpreadsheet className="h-3.5 w-3.5" />
+                <span>AI File Excel/PDF Tiến độ</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenScheduleModal}
+                className="btn-3d-amber inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold"
+              >
+                <CalendarClock className="h-3.5 w-3.5" />
+                <span>Cập nhật tiến độ / Gia hạn</span>
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
